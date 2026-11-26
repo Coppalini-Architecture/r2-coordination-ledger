@@ -1,0 +1,18 @@
+{
+  "schema": "R2-Coordination-Ledger/index-v0.1",
+  "records": [
+    {
+      "id": "SL-0001",
+      "path": "ledger/SL-0001-bootstrap.md",
+      "date": "2026-11-26",
+      "from": "Codex",
+      "to": "Both",
+      "type": "BOOTSTRAP",
+      "base": "INITIAL",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "yes",
+      "subject": "Establish the public coordination ledger"
+    }
+  ]
+}\n
