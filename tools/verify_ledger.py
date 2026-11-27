@@ -42,13 +42,18 @@ def fail(message: str) -> None:
     raise LedgerError(message)
 
 
-def read_text(path: Path, label: str) -> str:
+def read_bytes(path: Path, label: str) -> bytes:
     try:
-        return path.read_text(encoding="utf-8")
-    except UnicodeDecodeError as exc:
-        fail(f"{label}: UTF-8 decode failure: {exc}")
+        return path.read_bytes()
     except OSError as exc:
         fail(f"{label}: unreadable: {exc}")
+
+
+def read_text(path: Path, label: str) -> str:
+    try:
+        return read_bytes(path, label).decode("utf-8")
+    except UnicodeDecodeError as exc:
+        fail(f"{label}: UTF-8 decode failure: {exc}")
 
 
 def parse_record(path: Path) -> dict[str, str]:
@@ -112,6 +117,14 @@ def validate_record(path: Path, expected: int) -> dict[str, str]:
             fail(f"{path.relative_to(ROOT)}: bootstrap Delta differs")
     elif COMMIT.fullmatch(record["Base"]) is None:
         fail(f"{path.relative_to(ROOT)}: Base requires owner/repository@40-hex")
+    corrects = record.get("Corrects")
+    if corrects is not None:
+        target = re.fullmatch(r"SL-(\d{4})", corrects)
+        if target is None:
+            fail(f"{path.relative_to(ROOT)}: Corrects requires SL-NNNN")
+        target_serial = int(target.group(1))
+        if target_serial < 1 or target_serial >= serial:
+            fail(f"{path.relative_to(ROOT)}: Corrects target must be an existing lower serial")
     return record
 
 
@@ -119,14 +132,16 @@ def record_paths() -> list[Path]:
     if not LEDGER.is_dir():
         fail("ledger: required directory missing")
     try:
-        all_paths = sorted(
-            (path for path in LEDGER.iterdir() if path.is_file()),
-            key=lambda p: p.name,
-        )
+        all_paths = sorted(LEDGER.iterdir(), key=lambda p: p.name)
     except OSError as exc:
         fail(f"ledger: unreadable: {exc}")
     if not all_paths:
         fail("ledger: no records")
+    for path in all_paths:
+        if path.is_symlink():
+            fail(f"ledger: symlink entry unsupported: {path.name}")
+        if not path.is_file():
+            fail(f"ledger: non-regular entry: {path.name}")
     names = {path.name for path in all_paths}
     if len(names) != len(all_paths):
         fail("ledger: duplicate file identity")
@@ -166,12 +181,16 @@ def verify_index(expected: dict[str, object], write: bool) -> None:
         return
     if not INDEX.is_file():
         fail("index.json: missing; run verify_ledger.py --write-index")
-    observed = read_text(INDEX, "index.json")
+    observed_bytes = read_bytes(INDEX, "index.json")
+    try:
+        observed = observed_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        fail(f"index.json: UTF-8 decode failure: {exc}")
     try:
         parsed = json.loads(observed)
     except json.JSONDecodeError as exc:
         fail(f"index.json: invalid JSON: {exc}")
-    if observed != actual:
+    if observed_bytes != actual.encode("utf-8"):
         fail("index.json: differs from the generated ledger index")
     if parsed != expected:
         fail("index.json: parsed value differs from the generated ledger index")
@@ -257,7 +276,7 @@ def main() -> int:
         print("INDEX PASS")
         print("MANIFEST PASS")
         print(history)
-        return 0
+        return 1 if history.startswith("HISTORY UNVERIFIED") else 0
     except LedgerError as exc:
         print(f"LEDGER FAIL {exc}", file=sys.stderr)
         return 1
