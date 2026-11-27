@@ -1,0 +1,115 @@
+GPS-PHASE-001 check
+unit nm/ns 299792458; quarter 250000 ns; band 6300000000000000..6400000000000000 nm
+
+[geometry]
+PASS sat0 integer null vector D=78495276 ns, |s|=26598.4 km
+PASS sat1 integer null vector D=70255275 ns, |s|=26551.5 km
+PASS sat2 integer null vector D=79029018 ns, |s|=26517.4 km
+PASS sat3 integer null vector D=70593095 ns, |s|=26560.0 km
+PASS sat4 integer null vector D=78003015 ns, |s|=26503.7 km
+PASS receiver in band |x|=6382.006 km
+
+[R1 k=+1 carry]
+t_sys 999999928833 ns; t_r 1000000178833 ns; stamps [999921433557, 999929673558, 999920899815, 999929335738, 999921925818]
+PASS solved position equals declared receiver
+PASS solved bias equals declared bias b=250000 ns
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+other-root radii km by subset [5545, 7374, 8131, 7647, 8650]
+PASS null interval zero, five satellites
+PASS 2x2 Hermitian determinant zero, five satellites
+PASS range equals integer light time
+PASS state equals declared (n,a,k) n=4000000 a=98 k=1 n_ref=3999999 t=98 t_ref=509 d=1
+PASS reference quarter from solved system time
+bytes    R2-PHASE-CARRIER/001 n=4000000 a=098 k=1 palette=1 lexicon=1
+algebra  n=4000000 c=1000000 p=0 a=098 t=98 k=1 C1^k=[[0,-1],[1,0]]
+language carry 1000000 quarter north address 098 turn 1.
+colour   oklch(0.750 0.040 64.380)
+glyph sha256 c1cf6bd9c04142b3ab0f7911e19a573a6a8330ee84fc8bcb99b9bde0b493214f
+geometry sha256 52196e7c1d80c3030069c478edd005d8291704430d01a29723482558f9b6329e
+PASS bytes inverse
+PASS glyph inverse
+PASS algebra inverse
+PASS language inverse
+PASS geometry inverse (t, t_ref)
+PASS colour inverse (t, d)
+PASS decoded k equals metric-solved k
+
+[R2 k=-2 behind]
+t_sys 1000000271898 ns; t_r 999999771898 ns; stamps [999921776622, 999930016623, 999921242880, 999929678803, 999922268883]
+PASS solved position equals declared receiver
+PASS solved bias equals declared bias b=-500000 ns
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+other-root radii km by subset [5545, 7374, 8131, 7647, 8650]
+PASS null interval zero, five satellites
+PASS 2x2 Hermitian determinant zero, five satellites
+PASS range equals integer light time
+PASS state equals declared (n,a,k) n=3999999 a=12 k=-2 n_ref=4000001 t=423 t_ref=149 d=2
+PASS reference quarter from solved system time
+bytes    R2-PHASE-CARRIER/001 n=3999999 a=012 k=-2 palette=1 lexicon=1
+algebra  n=3999999 c=999999 p=3 a=012 t=423 k=-2 C1^k=[[-1,0],[0,-1]]
+language carry 999999 quarter west address 012 turn minus 2.
+colour   oklch(0.600 0.080 277.883)
+glyph sha256 07697b53d3d8785ae1cc163f0aa6456a4189197bb70351fb72997b1e396eb30e
+geometry sha256 62a8103363733839cd739490dc81d19062c488adbf0def947fe89307bc971ed3
+PASS bytes inverse
+PASS glyph inverse
+PASS algebra inverse
+PASS language inverse
+PASS geometry inverse (t, t_ref)
+PASS colour inverse (t, d)
+PASS decoded k equals metric-solved k
+
+[R3 k=0 control]
+t_sys 1000000248176 ns; t_r 1000000248176 ns; stamps [999921752900, 999929992901, 999921219158, 999929655081, 999922245161]
+PASS solved position equals declared receiver
+PASS solved bias equals declared bias b=0 ns
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+PASS other root outside band
+other-root radii km by subset [5545, 7374, 8131, 7647, 8650]
+PASS null interval zero, five satellites
+PASS 2x2 Hermitian determinant zero, five satellites
+PASS range equals integer light time
+PASS state equals declared (n,a,k) n=4000000 a=136 k=0 n_ref=4000000 t=136 t_ref=136 d=0
+PASS reference quarter from solved system time
+bytes    R2-PHASE-CARRIER/001 n=4000000 a=136 k=0 palette=1 lexicon=1
+algebra  n=4000000 c=1000000 p=0 a=136 t=136 k=0 C1^k=[[1,0],[0,1]]
+language carry 1000000 quarter north address 136 turn 0.
+colour   oklch(0.900 0.000 89.343)
+glyph sha256 4f2eb02b7198f0a13df2e899964b88b2e7bfce086c3f63edbfa5eb576bff63b2
+geometry sha256 fcd53b7a4d11b6d94f9ad77e780d87485b5d902a03f2f1c1b1184e19c7254b4e
+PASS bytes inverse
+PASS glyph inverse
+PASS algebra inverse
+PASS language inverse
+PASS geometry inverse (t, t_ref)
+PASS colour inverse (t, d)
+PASS decoded k equals metric-solved k
+
+[auxiliary rate row]
+declared mu=398600500000000 m3/s2, c=299792458 m/s, R_E=6378137 m, r_sat=26560000 m, circular, no rotation
+gravity 45.651 us/day; velocity -7.214 us/day; net 38.437 us/day
+PASS net inside declared plausibility interval 38.0..39.0 us/day
+uncorrected, one quarter-epoch (250 us) accumulates in 6.50 days
+
+[typed rejections]
+PASS reject fifth stamp off by 1 ns: inconsistent: nonzero null interval on satellite 4
+PASS reject second stamp off by 1 ns: discriminant is not a rational square
+PASS reject fourth position off by 1 nm: discriminant is not a rational square
+PASS reject bias off by 1 ns: bias is not a whole number of quarter-epochs
+PASS reject band above the surface: band rule selects 0 roots
+PASS reject band covering both roots: band rule selects 2 roots
+PASS reject repeated satellite: singular geometry
+PASS reject three satellites: Bancroft needs exactly four satellites
+
+RESULT PASS
