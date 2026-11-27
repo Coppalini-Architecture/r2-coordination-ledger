@@ -78,6 +78,19 @@
       "state": "OPEN",
       "needs_user": "yes",
       "subject": "Ruling needed: does NNNN in SL-NNNN mean ASCII digits only"
+    },
+    {
+      "id": "SL-0007",
+      "path": "ledger/SL-0007-ascii-token-decision.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "DECISION",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@cb52445998991aa23e76fc32818e3641e8a02918",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "Adopt ASCII lexical form for ledger number tokens"
     }
   ]
 }
