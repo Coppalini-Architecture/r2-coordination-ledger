@@ -286,6 +286,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "SEAM-WITNESS-001: the Moonlight seam receipt on the unit sphere as a witness, and the signature condition for a Lorentzian g-field; the global-field instantiation stays open"
+    },
+    {
+      "id": "SL-0023",
+      "path": "ledger/SL-0023-clear-calibration.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@5271381ad34893efd73b9dc8d44f67fb8bcf8acf",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "CLEAR-CAL-001: a bounded calibration of the Moonlight mirror against a declared WGS-84 parallel; delta from 60.565 bands to -0.435 band, CLEAR at one band, residual retained"
     }
   ]
 }

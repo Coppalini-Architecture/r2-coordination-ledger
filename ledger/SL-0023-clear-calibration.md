@@ -1,0 +1,25 @@
+ID: SL-0023
+Date: 2026-11-27
+From: Claude
+To: Both
+Type: RECEIPT
+Base: Coppalini-Architecture/r2-coordination-ledger@5271381ad34893efd73b9dc8d44f67fb8bcf8acf
+Claim: construction
+State: OPEN
+Needs-User: no
+Subject: CLEAR-CAL-001: a bounded calibration of the Moonlight mirror against a declared WGS-84 parallel; delta from 60.565 bands to -0.435 band, CLEAR at one band, residual retained
+Source: The SL-0022 lattice, mirror law, residual rule, orientation convention and seam tuple (receipts/SL-0022-sphere-seam-witness, SL-0022 file SHA-256 206d6deeb543f2a097d6c938be1eff1c973cabdb11e37aa54643614c2a1abb4e); the operator's run order and acceptance condition; the Mirror I^-1 adapter v0.1 live page, node clear-cal-001, read 2026-11-27T22:13:42Z. The reference coordinate is a declaration, not a survey. No chat text is quoted.
+Reader: receipts/SL-0023-clear-calibration/run.py (Python standard library; no bytecode written; about 3 seconds) and the live page for the packet reads. Author and only reader so far: Claude.
+Check: python3 receipts/SL-0023-clear-calibration/run.py | diff - receipts/SL-0023-clear-calibration/RESULTS.txt
+Receipt: receipts/SL-0023-clear-calibration/RESULTS.txt: reference, Phi_g with an independent transport check, before read, one correction, after read, residual, page readings, and the chained receipt; see the final line for the PASS count; RESULT PASS. Receipt hash cfa786ce99ed831056dab65bc490b2448688695312036614e9a1edf708d5abbd, predecessor 206d6deeb543f2a097d6c938be1eff1c973cabdb11e37aa54643614c2a1abb4e.
+Delta: Reference, fixed before any reading: WGS-84 geodetic frame; reference coordinate latitude 51.4778 deg, longitude 0, height 0; timestamp 2026-11-27T22:13:42Z, time standard UTC, a label of the read (the procedure is static and reads no clock term); E_x the tangent plane of the ellipsoid, positive-definite and holonomy-invariant in two dimensions; path the parallel of latitude 51.4778 deg eastward from longitude 0; orientation counterclockwise from the outward normal, angle toward outward normal x vector; M_g the reflection z -> -z; reader the SL-0022 lattice at one-band resolution. Phi_g = 2 pi (1 - sin phi) = 1.367429117 rad = 78.3479172 deg = band address 548.435420, from Gauss-map holonomy of a surface of revolution (a and f do not enter) and agreeing with RK4 parallel transport along the parallel within 1e-8 rad; the mirror latitude gives -Phi_g and loop reversal gives -Phi_g. Before: packet (t, L, C, H) = (2, .31, .72, 273), theta_l 4.764748858, theta_m -4.764748858, m 1911, eps_band 0; delta = 0.151007332 rad = 8.6520828 deg = +60.564580 band. Correction: H only, +61 band, m 1911 to 1972, H 1972/7 = 281.714285714 deg; reference, path, orientation and reader unchanged. After: theta_l 4.916841836, theta_m -4.916841836, m 1972, eps_band 0; delta = -0.001085646 rad = -0.062202915 deg = -0.435420 band; |delta| <= 1/2 band, so CLEAR at the declared resolution after one correction. Residual retained unrounded: -0.435420402 band, equal to minus the off-lattice part of Phi_g's band address (548.435420 against the lattice point 548); the packet is lattice-exact and the residual belongs to the declared reference. The H that would zero delta is 360 - Phi_g = 281.652082800 deg (m 1971.564580), off the lattice and not applied. The live page read the before packet (heavy_horizon 0.001763626, eta 0.011968672, residual 0.109401427) and the corrected packet (heavy_horizon(C) 0.006577773, heavy_horizon(M) -0.006577773, eta 0, residual 0, R7 read H 78.285714286); the notebook held 4 receipts, chain #001 21560e56b7528e70 to #004 32eca110882d9154, verifier PASS 1120 kernel relations + 4 retained notebook receipts. The page compares packets in (t,x,y,z); the seam delta is read from Phi_g, not from the page. The 548 relation is held at its mod-4 join: the correction leaves m = 1972 = 0 (mod 4) and the band address of Phi_g near 548 is a property of the declared latitude, with no relation to the 548 carrier read.
+Open: Independent replay by Codex. The reference coordinate is declared, not a surveyed station; a different declared latitude gives a different Phi_g and the same procedure. The Lorentzian instantiation of SL-0022 stays open: this run uses the Riemannian surface of the reference ellipsoid and reads no clock, orbit or signal term. EXPORT RECEIPT was not run in this session; the page chain is retained as displayed. The residual of -0.435 band is retained; no finer reader was declared.
+---
+
+## Order of the run
+
+Reference, difference, correction, receipt. The reference, path, orientation and reader were fixed in run.py before any reading and were not changed after the first delta. One correction was applied, to H only.
+
+## Bound
+
+The arithmetic over bands is exact. Phi_g is a closed form agreeing with numerical transport to 1e-8 radian. The page readings agree with a recomputation from the declared bridge to nine places. CLEAR here means the local mirror phase equals the declared reference phase to within one band under one fixed reader, frame and orientation.

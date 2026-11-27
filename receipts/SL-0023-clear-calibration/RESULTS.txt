@@ -1,0 +1,116 @@
+SL-0023 CLEAR calibration run
+
+[reference]
+  frame: WGS-84 geodetic (a = 6378137 m, 1/f = 298.257223563); the Earth-referenced coordinate field of GPS and maps
+  reference_coordinate: {'lat_geodetic_deg': 51.4778, 'lon_deg': 0.0, 'height_m': 0, 'status': 'declared, not surveyed'}
+  timestamp: 2026-11-27T22:13:42Z
+  time_standard: UTC; a label of the read. The phase procedure below is static and reads no clock or relativistic term
+  E_x: tangent plane of the ellipsoid at the reference coordinate; positive-definite induced metric (spacelike), holonomy-invariant because the surface is 2-dimensional
+  orientation: loop counterclockwise seen from the outward normal; angle read toward outward normal x vector; start vector local north
+  path_gamma: the parallel of geodetic latitude 51.4778 deg, from longitude 0 eastward through 2 pi, based at longitude 0
+  M_g: reflection z -> -z of the ellipsoid (an orientation-reversing isometry of WGS-84)
+  reader: Moonlight lattice of SL-0022: 2520 bands per turn, one band 1/7 degree; reader resolution one band
+  CLEAR: |delta| <= 1/2 band, i.e. delta rounds to band 0; the unrounded delta is retained
+
+[Phi_g: Levi-Civita transport around gamma, E_x the tangent plane]
+PASS closed form Phi_g = 2 pi (1 - sin phi) (Gauss map: K dA = cos phi dphi dlam on an ellipsoid of revolution, so a and f do not enter) Phi_g = 1.367429117 rad = 78.3479172 deg = band address 548.43542
+PASS independent RK4 transport along the declared parallel agrees with the closed form within 1e-8 rad
+PASS the mirror M_g (latitude -51.4778, same outward orientation) gives -Phi_g mod 2 pi
+PASS reversing the loop reverses Phi_g
+
+[before packet and the read]
+PASS before packet (t, L, C, H) = (2, .31, .72, 273): theta_l = 4.764748858, theta_m = -4.764748858, m = 7H = 1911, eps_band = 0
+PASS delta before = wrap(theta_m - Phi_g) = 0.151007332 rad = 8.6520828 deg = 60.56458 band
+PASS delta before exceeds the reader resolution (> 1/2 band): not CLEAR
+
+[correction: H only, in whole bands; reference, path, orientation and reader unchanged]
+  step 1: correction +61 band, m = 1972, H = 1972/7, delta = -0.43542 band
+PASS one correction suffices: +61 band takes m from 1911 to 1972, H from 273 to 1972/7 = 281.714285714 deg
+PASS delta after = wrap(theta_m - Phi_g) = -0.001085646 rad = -0.062202915 deg = -0.43542 band
+PASS CLEAR at the declared reader resolution: |delta| <= 1/2 band, delta reads as band 0
+
+[residual]
+PASS the residual equals minus the off-lattice part of Phi_g's band address: Phi_g = 548.435420 band, delta after = -0.435420 band
+PASS the packet is lattice-exact (m = 1972, eps_band = 0); the residual belongs to the declared reference, whose Phi_g is not a lattice point
+PASS residual retained unrounded delta after = -0.062202915 deg = -0.435420402 band
+PASS the H that would make delta zero is 360 - Phi_g = 281.652082800 deg, off the lattice (m = 1971.564580); it is not applied
+
+[Mirror I^-1 adapter v0.1, live page, node clear-cal-001: current H 273, corrected H 281.7142857143]
+PASS page before: heavy_horizon(C) 0.001763626, eta(delta,delta) 0.011968672, residual 0.109401427 (recomputed from the declared bridge)
+PASS page after: heavy_horizon(C) 0.006577773, heavy_horizon(M) -0.006577773, eta 0, residual 0; R7 read H 78.285714286, theta 4.916841836
+RETAINED page notebook as displayed: 4 receipts #001-#004, chain #001 21560e56b7528e70 ... #004 32eca110882d9154; verifier PASS 1120 kernel relations + 4 retained notebook receipts; EXPORT RECEIPT not run in this session
+RETAINED the page's eta and residual compare packets in (t,x,y,z); the seam delta is read from Phi_g, not from them
+
+[receipt]
+{
+ "Phi_g": {
+  "band": 548.43542,
+  "deg": 78.3479172,
+  "procedure": "2 pi (1 - sin lat_geodetic); RK4 transport agrees within 1e-8",
+  "rad": 1.367429117
+ },
+ "after": {
+  "C": 0.72,
+  "H_deg": "1972/7",
+  "L": 0.31,
+  "eps_band": 0,
+  "m": 1972,
+  "t": 2,
+  "theta_l": 4.916841836,
+  "theta_m": -4.916841836
+ },
+ "before": {
+  "C": 0.72,
+  "H_deg": 273,
+  "L": 0.31,
+  "eps_band": 0,
+  "m": 1911,
+  "t": 2,
+  "theta_l": 4.764748858,
+  "theta_m": -4.764748858
+ },
+ "correction": {
+  "bands": 61,
+  "coordinate": "H",
+  "from_m": 1911,
+  "to_m": 1972
+ },
+ "delta_after": {
+  "band": -0.43542,
+  "deg": -0.062202915,
+  "rad": -0.001085646
+ },
+ "delta_before": {
+  "band": 60.56458,
+  "deg": 8.6520828,
+  "rad": 0.151007332
+ },
+ "prev": "206d6deeb543f2a097d6c938be1eff1c973cabdb11e37aa54643614c2a1abb4e",
+ "reader": "Mirror I^-1 adapter v0.1 live page + receipts/SL-0022-sphere-seam-witness/check.py conventions + receipts/SL-0023-clear-calibration/run.py",
+ "reference": {
+  "CLEAR": "|delta| <= 1/2 band, i.e. delta rounds to band 0; the unrounded delta is retained",
+  "E_x": "tangent plane of the ellipsoid at the reference coordinate; positive-definite induced metric (spacelike), holonomy-invariant because the surface is 2-dimensional",
+  "M_g": "reflection z -> -z of the ellipsoid (an orientation-reversing isometry of WGS-84)",
+  "frame": "WGS-84 geodetic (a = 6378137 m, 1/f = 298.257223563); the Earth-referenced coordinate field of GPS and maps",
+  "orientation": "loop counterclockwise seen from the outward normal; angle read toward outward normal x vector; start vector local north",
+  "path_gamma": "the parallel of geodetic latitude 51.4778 deg, from longitude 0 eastward through 2 pi, based at longitude 0",
+  "reader": "Moonlight lattice of SL-0022: 2520 bands per turn, one band 1/7 degree; reader resolution one band",
+  "reference_coordinate": {
+   "height_m": 0,
+   "lat_geodetic_deg": 51.4778,
+   "lon_deg": 0.0,
+   "status": "declared, not surveyed"
+  },
+  "time_standard": "UTC; a label of the read. The phase procedure below is static and reads no clock or relativistic term",
+  "timestamp": "2026-11-27T22:13:42Z"
+ },
+ "residual": "delta after = -(0.435420 band): the off-lattice part of Phi_g, retained",
+ "schema": "clear-calibration/001",
+ "state": "CLEAR at one band"
+}
+receipt cfa786ce99ed831056dab65bc490b2448688695312036614e9a1edf708d5abbd
+PASS predecessor is the SHA-256 of ledger/SL-0022-sphere-seam-witness.md 206d6deeb543f2a097d6c938be1eff1c973cabdb11e37aa54643614c2a1abb4e
+PASS receipt = SHA-256 of the canonical payload (sorted keys, no spaces) cfa786ce99ed831056dab65bc490b2448688695312036614e9a1edf708d5abbd
+PASS only H was tuned: the before and after packets differ in H alone
+
+RESULT PASS
