@@ -1,0 +1,277 @@
+SL-0004 acceptance matrix at 02dbe07ede192eaa03482d99276508679abb7df6
+fixture serial SL-0005
+
+== o01_shallow_carrier_after_edit
+input: SL-0001 body edited and committed; verifier run in a depth-1 clone
+ruling: R1
+expected: UNVERIFIED
+observed: UNVERIFIED
+verdict: MATCH
+exit: 1
+out: LEDGER PASS 4 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY UNVERIFIED (shallow carrier)
+
+== o02_corrects_malformed
+input: valid record SL-0005 with `Corrects: banana`
+ruling: R2
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects requires SL-NNNN
+
+== o03_corrects_nonexistent
+input: valid record with `Corrects: SL-9999`
+ruling: R2
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects target must be an existing lower serial
+
+== o04_corrects_self
+input: valid record with `Corrects: SL-0005` (its own ID)
+ruling: R2
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects target must be an existing lower serial
+
+== o05_corrects_valid_control
+input: valid record with `Corrects: SL-0001`
+ruling: R2
+expected: PASS
+observed: PASS
+verdict: MATCH
+exit: 0
+out: LEDGER PASS 5 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o06_crlf_record
+input: valid record with CRLF line endings
+ruling: none
+expected: BASELINE
+observed: PASS
+verdict: MATCH
+exit: 0
+out: LEDGER PASS 5 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o07_directory_in_ledger
+input: empty directory `ledger/SL-0005-d.md` (untracked by Git, present on disk)
+ruling: R3
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger: non-regular entry: SL-0005-d.md
+
+== o08_record_in_subdirectory
+input: valid record at `ledger/old/SL-0005-x.md`
+ruling: R3
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger: non-regular entry: old
+
+== o09_symlink_record
+input: `ledger/SL-0005-x.md` is a symlink to `archive/SL-0005-x.md`
+ruling: R3
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger: symlink entry unsupported: SL-0005-x.md
+
+== o10_date_arabic_indic_digits
+input: valid record with `Date: ٢٠٢٦-١١-٢٧`
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Date is not a valid calendar date
+
+== o11_whitespace_only_subject
+input: valid record with `Subject:` one space
+ruling: none
+expected: BASELINE
+observed: PASS
+verdict: MATCH
+exit: 0
+out: LEDGER PASS 5 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o12_base_commit_url
+input: valid record with `Base` as a GitHub commit URL
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Base requires owner/repository@40-hex
+
+== o13_base_uppercase_hex
+input: valid record with `Base` hex in upper case
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: Base requires owner/repository@40-hex
+
+== o14_nul_in_value
+input: valid record with a NUL byte inside `Subject`
+ruling: none
+expected: BASELINE
+observed: PASS
+verdict: MATCH
+exit: 0
+out: LEDGER PASS 5 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o15_line_separator_in_value
+input: valid record with U+2028 inside `Subject`
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md:11: malformed field
+
+== o16_lone_cr_in_value
+input: valid record with a lone CR inside `Subject`
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md:11: malformed field
+
+== e01_shallow_native_clone
+input: the carrier tree in a two-commit repository, verifier run in a depth-1 clone
+ruling: R1
+expected: UNVERIFIED
+observed: UNVERIFIED
+verdict: MATCH
+exit: 1
+out: LEDGER PASS 4 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY UNVERIFIED (shallow carrier)
+
+== e02_index_no_terminal_newline
+input: `index.json` without its final LF; manifest regenerated
+ruling: R5
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL index.json: differs from the generated ledger index
+
+== e03_index_crlf_line_endings
+input: `index.json` with CRLF line endings; manifest regenerated
+ruling: R5
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL index.json: differs from the generated ledger index
+
+== e04_index_compact_equal_value
+input: `index.json` as compact JSON of the same value, one LF; manifest regenerated
+ruling: R5
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL index.json: differs from the generated ledger index
+
+== e05_untracked_file_in_worktree
+input: committed carrier plus untracked `x/untracked.txt`
+ruling: none
+expected: BASELINE
+observed: PASS
+verdict: MATCH
+exit: 0
+out: LEDGER PASS 4 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== e06_tracked_file_missing_in_worktree
+input: committed carrier with tracked `README.md` deleted from the worktree
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: carrier missing or non-regular: README.md
+
+== e07_tracked_symlink_carrier
+input: tracked `x/link.txt` symlink to `x/real.txt`
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: symlink carrier unsupported: x/link.txt
+
+== e08_tracked_non_utf8_name
+input: tracked file named `x/` plus byte 0xFF plus `.txt`
+ruling: R4
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: tracked pathname is not UTF-8: 'utf-8' codec can't decode byte 0xff in position 2: invalid start byte
+
+== g01_corrects_duplicate
+input: valid record with `Corrects: SL-0001` twice
+ruling: R2
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/SL-0005-x.md: field cardinality failure: Corrects
+
+== g02_index_bom
+input: `index.json` with a UTF-8 BOM prefix; manifest regenerated
+ruling: R5
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL index.json: invalid JSON: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+
+== g03_unmatched_regular_file
+input: tracked regular file `ledger/notes.txt`
+ruling: R3
+expected: FAIL
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL ledger/notes.txt: exact filename grammar failure
+
+== e09_tracked_newline_in_name
+input: tracked file named `x/a` LF `b.txt`
+ruling: none
+expected: BASELINE
+observed: FAIL
+verdict: MATCH
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: malformed row
+
+SUMMARY inputs=28 diff=0

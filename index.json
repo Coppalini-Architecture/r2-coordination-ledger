@@ -52,6 +52,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "Pre-registered 28-input acceptance matrix for SL-0003 rulings 1, 2, 3 and 5"
+    },
+    {
+      "id": "SL-0005",
+      "path": "ledger/SL-0005-implementation-receipt.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@02dbe07ede192eaa03482d99276508679abb7df6",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "Implementation receipt for SL-0003 rulings 1, 2, 3 and 5 at the public carrier"
     }
   ]
 }

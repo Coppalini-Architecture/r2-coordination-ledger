@@ -1,0 +1,72 @@
+SL-0005 probes at 02dbe07ede192eaa03482d99276508679abb7df6
+fixture serial SL-0005
+
+== p01_corrects_arabic_indic_digits
+input: `Corrects: SL-٠٠٠١`
+exit: 0
+out: LEDGER PASS 5 records
+
+== p02_corrects_serial_zero
+input: `Corrects: SL-0000`
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects target must be an existing lower serial
+
+== p03_corrects_higher_serial
+input: `Corrects: SL-0006` (the serial after the fixture)
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects target must be an existing lower serial
+
+== p04_corrects_lowercase
+input: `Corrects: sl-0001`
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects requires SL-NNNN
+
+== p05_corrects_previous_record
+input: `Corrects: SL-0004` (the immediately lower serial)
+exit: 0
+out: LEDGER PASS 5 records
+
+== p06_corrects_trailing_space
+input: `Corrects: SL-0001` followed by one space
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects requires SL-NNNN
+
+== p07_corrects_five_digits
+input: `Corrects: SL-00001`
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects requires SL-NNNN
+
+== p08_corrects_empty
+input: `Corrects:` with an empty value
+exit: 1
+out: 
+err: LEDGER FAIL ledger/SL-0005-x.md: Corrects requires SL-NNNN
+
+== p09_hidden_file_in_ledger
+input: tracked empty file `ledger/.keep`
+exit: 1
+out: 
+err: LEDGER FAIL ledger/.keep: exact filename grammar failure
+
+== p10_symlink_to_directory
+input: `ledger/old` symlink to `../receipts`
+exit: 1
+out: 
+err: LEDGER FAIL ledger: symlink entry unsupported: old
+
+== p11_dangling_symlink
+input: `ledger/SL-0099-z.md` symlink to a missing target
+exit: 1
+out: 
+err: LEDGER FAIL ledger: symlink entry unsupported: SL-0099-z.md
+
+== p12_valid_record_control
+input: valid record at the next serial, no `Corrects`
+exit: 0
+out: LEDGER PASS 5 records
+
