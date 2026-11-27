@@ -1,0 +1,43 @@
+RETURN-SILENCE-001 check
+
+[return flow on the carrier]
+PASS Corr is idempotent: Corr(Corr(s)) = Corr(s) 14796 states
+PASS fixed points of Corr are exactly k = 0
+PASS Corr is the turn rho(C1^(-k)): it carries the tick t to t_ref
+PASS Corr keeps the address a and the reference quarter n_ref
+PASS colour after Corr: chroma 0.000 and lightness 0.900, every state
+PASS chroma before Corr is 0.000 exactly when k = 0 mod 4
+
+[zero-residual return on the GPS fixture]
+PASS k=1: null interval zero before and after correction
+PASS k=1: corrected reading re-solves to b = 0 and the same x
+PASS k=1: second correction changes nothing
+PASS k=1: corrected solve state equals Corr of the raw state n=3999999 a=98 k=0
+PASS k=1: a wrong correction (one quarter off) leaves b != 0 b=-250000 ns
+PASS k=-2: null interval zero before and after correction
+PASS k=-2: corrected reading re-solves to b = 0 and the same x
+PASS k=-2: second correction changes nothing
+PASS k=-2: corrected solve state equals Corr of the raw state n=4000001 a=12 k=0
+PASS k=-2: a wrong correction (one quarter off) leaves b != 0 b=-250000 ns
+PASS k=0: null interval zero before and after correction
+PASS k=0: corrected reading re-solves to b = 0 and the same x
+PASS k=0: second correction changes nothing
+PASS k=0: corrected solve state equals Corr of the raw state n=4000000 a=136 k=0
+PASS k=0: a wrong correction (one quarter off) leaves b != 0 b=-250000 ns
+
+[pi-frame readout]
+PASS C1^2 = -I and rho(C1^2) = tau^2 (u -> u + 274)
+PASS -I conjugation leaves C1, Q and G unchanged
+PASS pt(u + 274) = -pt(u): a pi turn is the antipode, 548 ticks
+PASS readout u mod 274 = (q mod 2, s), 548 ticks
+PASS 274 readout values = 274 root lines through the origin
+PASS readout is invariant under rho(C1^2) and separates its orbits
+PASS readout of t and t_ref agree exactly when k is even 14796 states
+PASS R2 (k=-2, the pi turn): chord is a diameter and the readout is carried u=423 u_ref=149 readout=149 d=2
+
+[typed rejections]
+PASS reject Corr on a non-int turn: ValueError
+PASS reject readout of tick 548: ValueError
+PASS reject readout of tick -1: ValueError
+
+RESULT PASS

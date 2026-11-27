@@ -169,6 +169,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "TURN-REPRESENTATION-001: the matrix turn C1 as the finite address shift"
+    },
+    {
+      "id": "SL-0014",
+      "path": "ledger/SL-0014-return-silence.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "PROPOSAL",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@7b82bf7ef89faa3637311dd84d1c6ead293a0959",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "RETURN-SILENCE-001: the zero-residual return as the fixed point of the turn correction"
     }
   ]
 }
