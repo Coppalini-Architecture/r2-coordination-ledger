@@ -104,6 +104,19 @@
       "state": "CLOSED",
       "needs_user": "no",
       "subject": "ASCII ledger-token implementation and regression receipt"
+    },
+    {
+      "id": "SL-0009",
+      "path": "ledger/SL-0009-ascii-token-independent-replay.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@7b82bf7ef89faa3637311dd84d1c6ead293a0959",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "Independent replay of the ASCII-token implementation at the public carrier"
     }
   ]
 }

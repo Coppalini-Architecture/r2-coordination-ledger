@@ -1,0 +1,18 @@
+SL-0009 independent replay at 7b82bf7ef89faa3637311dd84d1c6ead293a0959
+
+suite run 1: TEST PASS 28/28
+suite run 2: TEST PASS 28/28
+suite runs identical: yes
+verifier: LEDGER PASS 8 records
+verifier: INDEX PASS
+verifier: MANIFEST PASS
+verifier: HISTORY PASS
+matrix: SUMMARY inputs=28 diff=0
+p01: exit: 1
+p01: err: LEDGER FAIL ledger/SL-0009-x.md: Corrects requires SL-NNNN
+verifier equals Option B rewrite of cb52445: yes
+remaining \d patterns in tools/verify_ledger.py: 0
+SL-0008 Check at the carrier, ref HEAD: reproduces
+SL-0008 Check at the carrier, ref 7b82bf7: reproduces
+after one added record, SL-0008 Check with ref HEAD: differs
+after one added record, SL-0008 Check with ref 7b82bf7: reproduces
