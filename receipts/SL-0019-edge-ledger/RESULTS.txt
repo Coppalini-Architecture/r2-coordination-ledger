@@ -1,0 +1,41 @@
+SL-0019 edge ledger check
+
+[stored edge table against live fibers, 3 seeds x 3000 steps over nine operators]
+PASS 28 stored edge values equal live I0_j - I0_i after every step 9000 steps
+PASS stored sum equals live sum of I0 after every step
+PASS stored table has zero curl on all 56 triangles after every step
+PASS all eight I0 are rebuilt from the stored sum and 7 root edges alone, exactly, every step
+PASS lift carries on partner fibers stay inside {-1, 0, 1} and all three occur [-1, 0, 1]
+PASS append-only chain digest is deterministic over a double run 8dcb77e1c04986293efa73f768e276d195ef76942e7cb42fdb5f09941d19ac11
+
+[declared effect of each operator on the stored sum S, 200 draws each from random states]
+PASS turn holds S
+PASS corr holds S
+PASS directed relocate holds S
+PASS broadcast relocate holds S
+PASS paired Moonlight lift (i, +p), (j, -p) holds S
+PASS global mirror sends S to -S
+PASS single Moonlight lift moves S by 2520 p (p = 7: +17640)
+PASS endure(m) moves S by 548 m (m = -4: -2192)
+PASS paired lift (1, +p), (5, -p), p = 9: edge 1-5 moves by -5040 p; edge 0-1 by +2520 p; edge 0-5 by -2520 p; spectator edge 0-2 holds
+PASS the retained 1864 to 142984 run is one-sided: 56 net single lifts of 2520
+
+[mutation: a wrong declaration must be caught by stored-against-live]
+PASS mutation mirror-keeps-edges is caught at step 8
+PASS mutation endure-sign is caught at step 6
+PASS mutation broadcast-share is caught at step 7
+PASS mutation pair-as-single is caught at step 31
+
+[calibration C2 v0, separate from palette 1]
+PASS encode then decode returns the joint address for all 345240 addresses
+PASS C2 rejects header
+PASS C2 rejects phase lock
+PASS C2 rejects unreduced H
+PASS C2 rejects r4 wrong
+PASS C2 rejects address inconsistent
+PASS C2 rejects leading zero in J
+PASS C2 rejects field order
+PASS C2 accepts u = m = 1 with J = 1
+PASS C2 makes no angle agreement claim: for u = m = 1 the iris angle is 0.6569 and the rail angle 0.1429 degrees
+
+RESULT PASS

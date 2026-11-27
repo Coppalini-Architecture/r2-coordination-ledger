@@ -234,6 +234,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "LINEARIZATION-001: the total phase X = 137n + s, the gauge I0 = X - 137k, and the 548 x 2520 joint address"
+    },
+    {
+      "id": "SL-0019",
+      "path": "ledger/SL-0019-edge-ledger.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@5271381ad34893efd73b9dc8d44f67fb8bcf8acf",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "EDGE-LEDGER-001: a stored 28-edge table over eight fibers, a paired Moonlight lift, and the separate colour calibration C2 v0"
     }
   ]
 }
