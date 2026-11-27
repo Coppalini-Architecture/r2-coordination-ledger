@@ -39,6 +39,19 @@
       "state": "CLOSED",
       "needs_user": "no",
       "subject": "Adopt five admission rulings for the ledger verifier"
+    },
+    {
+      "id": "SL-0004",
+      "path": "ledger/SL-0004-acceptance-matrix.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@4fb5cf6b73b9b4fc392c05447dbc3007b50dbc61",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "Pre-registered 28-input acceptance matrix for SL-0003 rulings 1, 2, 3 and 5"
     }
   ]
 }
