@@ -1,0 +1,9 @@
+PUBLIC-DECLARATION-REPAIR-001 check
+
+PASS public GitHub source carrier is retained
+PASS GitHub mirror has exact canonical UTF-8 bytes bytes=242
+PASS GitHub mirror SHA-256 is pinned b10174bc4b0aa3a61a9f9fd2e339d8b68d2adad8de3e8a1d7f12b14f0339b624
+PASS statement carries the SL-NNNN ASCII lexical ruling
+PASS statement carries the Au to Golden Silence Phi(pi) typing
+
+RESULT PASS

@@ -195,6 +195,19 @@
       "state": "OPEN",
       "needs_user": "yes",
       "subject": "One public statement for the SL-0007 carrier and the SL-0014 typing"
+    },
+    {
+      "id": "SL-0016",
+      "path": "ledger/SL-0016-public-declaration-repair.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "CLOSURE",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@13fa4bc47a17c3711c4c2b7d123d700769d77ff4",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "Public declaration carries the SL-0007 lexical ruling and RETURN-SILENCE-001 typing"
     }
   ]
 }
