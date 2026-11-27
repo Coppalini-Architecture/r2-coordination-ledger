@@ -1,0 +1,10 @@
+M2-MOONLIGHT-BRIDGE-DECLARATION/001
+
+I, operator AVC, declare for the R² Coordination Ledger:
+
+For total phase X, m2 = X mod 2520 is the Moonlight phase tick of the R² completion ledger.
+The public Moonlight reader carries lambda_ML as MOONLIGHT phase tick / 2520 turn.
+The bridge is ticks = m2, with m2 in 0..2519.
+
+For the same X, u = X mod 548 is the Contact address and r4 = X mod 4 is the shared compatibility channel.
+The joint bounded frame is X mod 345240; the super-lift retains occurrence beyond that frame.

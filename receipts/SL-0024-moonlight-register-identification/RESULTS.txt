@@ -1,0 +1,20 @@
+SL-0024 Moonlight register identification
+
+[public source carrier]
+PASS retained schema bytes have the public MOONLIGHT-Lambda SHA-256 c85c2f34eb9ff6fd2e01463be9f7eb6afb5414a8eb97ddd24fb5fac59675caad
+PASS schema identity is CoppaliniArchitecture.MOONLIGHT-Lambda/v0.3
+PASS schema names the Moonlight reader and pins its bytes
+PASS finite address schema fixes q, s and a domains
+
+[SL-0012 register identification]
+PASS public Dome receipt law is a = s + 137 * mod(q - s, 4)
+PASS public schema requires a mod 4 = q and a mod 137 = s
+PASS source law equals the SL-0012 CRT adapter over all 548 q,s pairs
+PASS SL-0012 CRT addresses satisfy the public source residues over all 548 q,s pairs
+PASS the public source and SL-0012 adapter use the same q - s ordering and the same s sector origin
+
+[bound]
+PASS the source gives lambda_ML the Moonlight phase-tick office at 1/2520 turn
+PASS the source retains the coordinate separation among lambda_ML, lambda_R and Lambda_ax
+
+RESULT PASS

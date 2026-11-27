@@ -1,0 +1,17 @@
+SL-0025 m2 Moonlight bridge declaration
+
+[public bridge declaration]
+PASS source has the canonical UTF-8 declaration bytes and terminal LF
+PASS source SHA-256 is retained 723ed5b8c9f0e5cc70d02b9d741d9a6af5802723aa9aacafc0e1aab4f1cb2720
+PASS canonical declaration explicitly owns the bridge ticks = m2
+PASS public schema names lambda_ML as MOONLIGHT phase tick / 2520 turn
+
+[m2, Contact and joint frame]
+PASS m2 = X mod 2520 ranges exactly over 0..2519
+PASS declared Moonlight ticks and m2 agree over the complete joint frame
+PASS u = X mod 548 and m2 = X mod 2520 share r4 = X mod 4 over the joint frame
+PASS (u,m2) pairs fill the 345240-address joint bounded frame exactly
+PASS super-lift X -> X + 345240 preserves u, m2 and r4
+PASS SL-0023 corrected packet m2 = 1972 reads the Moonlight tick 1972 and r4 = 0
+
+RESULT PASS

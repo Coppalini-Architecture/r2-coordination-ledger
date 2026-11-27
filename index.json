@@ -299,6 +299,32 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "CLEAR-CAL-001: a bounded calibration of the Moonlight mirror against a declared WGS-84 parallel; delta from 60.565 bands to -0.435 band, CLEAR at one band, residual retained"
+    },
+    {
+      "id": "SL-0024",
+      "path": "ledger/SL-0024-moonlight-register-identification.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "CLOSURE",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@54735494bdcf1837dab2e38daf31f48fff4bbbd2",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "MOONLIGHT-REGISTER-IDENTIFICATION-001: public schema confirms the SL-0012 q−s CRT register and sector origin"
+    },
+    {
+      "id": "SL-0025",
+      "path": "ledger/SL-0025-m2-moonlight-bridge.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "CLOSURE",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@54735494bdcf1837dab2e38daf31f48fff4bbbd2",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "M2-MOONLIGHT-BRIDGE-001: public ownership typing of m2 as the Moonlight phase tick of the R² completion ledger"
     }
   ]
 }
