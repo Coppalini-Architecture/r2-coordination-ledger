@@ -1,0 +1,36 @@
+SL-0021 Phase II replay
+
+[the supplied source, unchanged, against the printed report]
+PASS source SHA-256 retained 27cf902f54f7f1c8...
+PASS report: 502 committed steps
+PASS report: 45 global mirrors
+PASS report: sum of I0 1370908 at the start and -1370908 at the end
+PASS report: final chain hash 912dbc69...bcc0a
+PASS report: the eight final heads
+PASS report: the eight joint addresses and super-lifts
+PASS the run holds k = 0 on every fiber at every step (it exercises X-routing and mirror, not turn or corr)
+PASS operator mix of the 502 steps [('global_mirror', 45), ('route_axis_pair', 286), ('route_parallel_bundle', 171)]
+
+[its operator log replayed on the stored edge ledger of SL-0019 and SL-0020]
+PASS stored edges equal live edges after all 502 steps
+PASS sum of I0 is (-1)^mirrors times its start after every step
+PASS stored table has zero curl, and all eight I0 rebuild from sum and root edges, every step
+PASS lift change dc_src and dc_dst in the report equals the lift change on the independent fibers at every routed step
+PASS final heads of the independent replay equal the report's
+
+[claims in the report, tested]
+PASS idempotents in the report equal the SL-0020 idempotents
+PASS report: E_h9, E_h5, E_h7 move only the lift (548 x 350, 252, 270)
+PASS report: E_o8 moves u by +137 with lift 236 or 237; E_s moves u by +412 with lift 151 or 152
+PASS report's step +280 moves only the mod 9 coordinate (0 mod 8, 5, 7; 1 mod 9)
+PASS report: endure(1) steps +4 mod 8, -1 mod 9, +3 mod 5, +2 mod 7
+PASS report: impulses d in [-547, 547] give 1095 distinct (u, m2, carry) from every one of 548 starts
+PASS report: 'mirror swaps r0 with r3 and r1 with r2' does NOT hold; mirror sends r4 to -r4, so r0 and r2 hold and r1, r3 swap
+PASS report: 'an unbalanced single-node drift violates the 21 zero-curl checks' does NOT hold for the supplied check, which rebuilds edges from live I0: after a one-node drift of +73 it still returns True while the sum of I0 is 73
+
+[correction of SL-0020: the shift of E_s on the 548 ring]
+PASS E_s mod 548 is 412 = -136, not -137; E_o8 mod 548 is 137 = +137
+PASS 412 = 3 x 137 + 1, with r4 held (412 = 0 mod 4) and s raised by 1 (412 = 1 mod 137)
+PASS the E_s shift raises s by 1 mod 137 for every start address
+
+RESULT PASS
