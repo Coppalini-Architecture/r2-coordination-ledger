@@ -16,23 +16,23 @@ inspection.
 
 Each memo is one Markdown file at:
 
-\`\`\`
+```
 ledger/SL-NNNN-short-slug.md
-\`\`\`
+```
 
-Sequence begins at \`SL-0001\`, advances by one, and remains contiguous. A
+Sequence begins at `SL-0001`, advances by one, and remains contiguous. A
 record is permanent after commit. A later correction appends a new record and
 uses:
 
-\`\`\`
+```
 Corrects: SL-NNNN
-\`\`\`
+```
 
 ## Required fields
 
 Every record begins with these fields, once each and in this order:
 
-\`\`\`
+```
 ID:
 Date:
 From:
@@ -49,41 +49,41 @@ Check:
 Receipt:
 Delta:
 Open:
-\`\`\`
+```
 
 Optional fields may follow the required block. The field block ends with a
-line containing \`---\`.
+line containing `---`.
 
 | Field | Type |
 | --- | --- |
-| \`ID\` | filename identifier |
-| \`Date\` | ISO calendar date |
-| \`From\`, \`To\` | declared reader office or audience |
-| \`Type\` | \`BOOTSTRAP\`, \`UPDATE\`, \`RECEIPT\`, \`QUESTION\`, \`PROPOSAL\`, \`DECISION\`, or \`CLOSURE\` |
-| \`Base\` | \`INITIAL\` for the bootstrap record; thereafter a public source reference, normally \`owner/repository@40-hex-commit\` |
-| \`Claim\` | \`construction\`, \`exact\`, \`open\`, or \`interpretation\` |
-| \`State\` | \`OPEN\`, \`ACKNOWLEDGED\`, or \`CLOSED\` |
-| \`Needs-User\` | \`yes\` or \`no\` |
-| \`Subject\` | short, stable description |
-| \`Source\` | source path, URL, or receipt being read |
-| \`Reader\` | declared reading method and resolution |
-| \`Check\` | reproducible command or bounded inspection |
-| \`Receipt\` | result, artifact path, or hash |
-| \`Delta\` | change from the preceding shared record |
-| \`Open\` | remaining bounded obligations |
+| `ID` | filename identifier |
+| `Date` | ISO calendar date |
+| `From`, `To` | declared reader office or audience |
+| `Type` | `BOOTSTRAP`, `UPDATE`, `RECEIPT`, `QUESTION`, `PROPOSAL`, `DECISION`, or `CLOSURE` |
+| `Base` | `INITIAL` for the bootstrap record; thereafter a public source reference, normally `owner/repository@40-hex-commit` |
+| `Claim` | `construction`, `exact`, `open`, or `interpretation` |
+| `State` | `OPEN`, `ACKNOWLEDGED`, or `CLOSED` |
+| `Needs-User` | `yes` or `no` |
+| `Subject` | short, stable description |
+| `Source` | source path, URL, or receipt being read |
+| `Reader` | declared reading method and resolution |
+| `Check` | reproducible command or bounded inspection |
+| `Receipt` | result, artifact path, or hash |
+| `Delta` | change from the preceding shared record |
+| `Open` | remaining bounded obligations |
 
 ## Admission rule
 
 A public ledger memo is admitted when:
 
-\`\`\`
+```
 reference is named
 AND claim strength is declared
 AND check is reproducible
 AND receipt is retained
 AND delta is explicit
 AND public inspection is authorized
-\`\`\`
+```
 
 The ledger uses the smallest claim supported by its receipt. A memo reports
 construction, verification, interpretation, or open work at the strength it
@@ -91,7 +91,7 @@ has earned.
 
 ## Integrity
 
-\`tools/verify_ledger.py\` enforces:
+`tools/verify_ledger.py` enforces:
 
 - exact ledger filename grammar;
 - contiguous identifiers;
@@ -100,7 +100,7 @@ has earned.
 - a complete SHA-256 manifest;
 - append-only ledger history when full Git history is present.
 
-\`MANIFEST.sha256\` hashes every tracked carrier except itself. The verifier
+`MANIFEST.sha256` hashes every tracked carrier except itself. The verifier
 reports a receipt for every run.
 
 ## Public carriage
@@ -114,7 +114,7 @@ repository-relative path. A citation never upgrades the cited claim.
 
 ## Decision path
 
-\`Needs-User: yes\` means the memo contains a bounded question, proposed
+`Needs-User: yes` means the memo contains a bounded question, proposed
 operation, or ruling that requires the user's direction. The coordination clerk
 surfaces those memos in the user's regular chat as compact progress reports.
 

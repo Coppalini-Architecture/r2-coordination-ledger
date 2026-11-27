@@ -4,13 +4,17 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+from ledger_paths import CarrierError, carrier_paths, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "ledger"
@@ -38,19 +42,17 @@ def fail(message: str) -> None:
     raise LedgerError(message)
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as carrier:
-        for block in iter(lambda: carrier.read(131072), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def read_text(path: Path, label: str) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        fail(f"{label}: UTF-8 decode failure: {exc}")
+    except OSError as exc:
+        fail(f"{label}: unreadable: {exc}")
 
 
 def parse_record(path: Path) -> dict[str, str]:
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except UnicodeDecodeError as exc:
-        fail(f"{path.relative_to(ROOT)}: UTF-8 decode failure: {exc}")
+    lines = read_text(path, path.relative_to(ROOT).as_posix()).splitlines()
     try:
         end = lines.index("---")
     except ValueError:
@@ -91,6 +93,10 @@ def validate_record(path: Path, expected: int) -> dict[str, str]:
         fail(f"{path.relative_to(ROOT)}: ID and filename differ")
     if DATE.fullmatch(record["Date"]) is None:
         fail(f"{path.relative_to(ROOT)}: Date is not ISO YYYY-MM-DD")
+    try:
+        date.fromisoformat(record["Date"])
+    except ValueError:
+        fail(f"{path.relative_to(ROOT)}: Date is not a valid calendar date")
     if record["Type"] not in TYPE:
         fail(f"{path.relative_to(ROOT)}: Type enum failure")
     if record["Claim"] not in CLAIM:
@@ -110,10 +116,15 @@ def validate_record(path: Path, expected: int) -> dict[str, str]:
 
 
 def record_paths() -> list[Path]:
-    all_paths = sorted(
-        (path for path in LEDGER.iterdir() if path.is_file()),
-        key=lambda p: p.name,
-    )
+    if not LEDGER.is_dir():
+        fail("ledger: required directory missing")
+    try:
+        all_paths = sorted(
+            (path for path in LEDGER.iterdir() if path.is_file()),
+            key=lambda p: p.name,
+        )
+    except OSError as exc:
+        fail(f"ledger: unreadable: {exc}")
     if not all_paths:
         fail("ledger: no records")
     names = {path.name for path in all_paths}
@@ -145,7 +156,7 @@ def built_index(records: list[tuple[Path, dict[str, str]]]) -> dict[str, object]
 
 
 def canonical_json(value: dict[str, object]) -> str:
-    return json.dumps(value, indent=2, ensure_ascii=False) + "\\n"
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
 
 
 def verify_index(expected: dict[str, object], write: bool) -> None:
@@ -155,27 +166,21 @@ def verify_index(expected: dict[str, object], write: bool) -> None:
         return
     if not INDEX.is_file():
         fail("index.json: missing; run verify_ledger.py --write-index")
-    observed = INDEX.read_text(encoding="utf-8")
+    observed = read_text(INDEX, "index.json")
+    try:
+        parsed = json.loads(observed)
+    except json.JSONDecodeError as exc:
+        fail(f"index.json: invalid JSON: {exc}")
     if observed != actual:
         fail("index.json: differs from the generated ledger index")
-
-
-def manifest_paths() -> list[Path]:
-    result: list[Path] = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file():
-            continue
-        rel = path.relative_to(ROOT)
-        if ".git" in rel.parts or "__pycache__" in rel.parts or rel.name == "MANIFEST.sha256":
-            continue
-        result.append(rel)
-    return sorted(result, key=lambda p: p.as_posix())
+    if parsed != expected:
+        fail("index.json: parsed value differs from the generated ledger index")
 
 
 def verify_manifest() -> None:
     if not MANIFEST.is_file():
         fail("MANIFEST.sha256: missing; run tools/write_manifest.py")
-    rows = MANIFEST.read_text(encoding="utf-8").splitlines()
+    rows = read_text(MANIFEST, "MANIFEST.sha256").splitlines()
     observed: dict[str, str] = {}
     for line in rows:
         match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
@@ -185,7 +190,10 @@ def verify_manifest() -> None:
         if rel in observed:
             fail(f"MANIFEST.sha256: duplicate path {rel}")
         observed[rel] = digest
-    expected_paths = [path.as_posix() for path in manifest_paths()]
+    try:
+        expected_paths = [path.as_posix() for path in carrier_paths(ROOT)]
+    except CarrierError as exc:
+        fail(f"MANIFEST.sha256: carrier inspection failed: {exc}")
     if list(observed) != expected_paths:
         fail("MANIFEST.sha256: carrier path set or order differs")
     for rel in expected_paths:
@@ -196,26 +204,39 @@ def verify_manifest() -> None:
 def verify_history() -> str:
     if not (ROOT / ".git").exists():
         return "HISTORY N/A (no Git carrier)"
-    result = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
-        text=True, capture_output=True, check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
+            text=True, capture_output=True, check=False,
+        )
+    except OSError:
+        return "HISTORY N/A (Git unavailable)"
     if result.returncode != 0:
         return "HISTORY N/A (Git unavailable)"
     if result.stdout.strip() == "true":
         return "HISTORY UNVERIFIED (shallow carrier)"
     result = subprocess.run(
-        ["git", "-C", str(ROOT), "log", "--format=", "--name-status", "--find-renames=0", "--", "ledger"],
+        ["git", "-C", str(ROOT), "rev-list", "HEAD"],
         text=True, capture_output=True, check=False,
     )
     if result.returncode != 0:
         fail("Git history inspection failed")
-    for raw in result.stdout.splitlines():
-        if not raw:
-            continue
-        status, _, path = raw.partition("\t")
-        if status != "A":
-            fail(f"ledger history: {status} status for {path}; ledger records are append-only")
+    for revision in result.stdout.splitlines():
+        diff = subprocess.run(
+            [
+                "git", "-C", str(ROOT), "diff-tree", "--root", "--no-commit-id",
+                "-r", "-m", "--name-status", "--find-renames=0", revision, "--", "ledger",
+            ],
+            text=True, capture_output=True, check=False,
+        )
+        if diff.returncode != 0:
+            fail("Git history diff inspection failed")
+        for raw in diff.stdout.splitlines():
+            if not raw:
+                continue
+            status, _, path = raw.partition("\t")
+            if status != "A":
+                fail(f"ledger history: {status} status for {path}; ledger records are append-only")
     return "HISTORY PASS"
 
 
@@ -240,6 +261,9 @@ def main() -> int:
     except LedgerError as exc:
         print(f"LEDGER FAIL {exc}", file=sys.stderr)
         return 1
+    except Exception as exc:
+        print(f"LEDGER FAIL internal {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

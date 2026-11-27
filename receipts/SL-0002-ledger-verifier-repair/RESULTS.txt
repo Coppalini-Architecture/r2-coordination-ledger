@@ -1,0 +1,16 @@
+LEDGER VERIFIER REPAIR CANDIDATE v0.2
+
+Command: python3 tools/test_verify_ledger.py
+Result: TEST PASS 15/15
+
+Controls:
+- invalid calendar dates: 5
+- manifest completeness for a nested MANIFEST.sha256 and a force-added cache carrier: 2
+- merge-parent ledger modification: 1
+- typed failure for invalid manifest/index UTF-8 and malformed ledger path states: 4
+- generated index parses as JSON and ends in one physical newline: 1
+- clean ZIP-style archive executes without generating a manifest carrier: 1
+- documented staged append workflow retains the new record in the manifest: 1
+
+The receipt records a local construction check. Publication remains OPEN until
+the repository owner authorizes the external commit operation.

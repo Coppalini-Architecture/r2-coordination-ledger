@@ -9,21 +9,21 @@ operations.
 
 ## Read cycle
 
-\`\`\`
+```
 fetch declared branch
 → verify ledger and manifest
 → read records after last acknowledged commit
 → classify receipt / update / question
 → record local review state
 → report only a material delta
-\`\`\`
+```
 
 ## Notice classes
 
 | Record condition | Clerk output |
 | --- | --- |
-| \`Needs-User: yes\` | a compact question with exact record path and decision scope |
-| \`To: Both\` or receiver-specific update | an acknowledgement in the next available working turn |
+| `Needs-User: yes` | a compact question with exact record path and decision scope |
+| `To: Both` or receiver-specific update | an acknowledgement in the next available working turn |
 | verified receipt with no decision | a compact progress item; batching is allowed |
 | verifier failure | a bounded fault report with path, check, and observed output |
 
@@ -43,14 +43,14 @@ operations retain their own explicit authority.
 
 Each completed clerk run retains:
 
-\`\`\`
+```
 reviewed repository and commit
 ledger verifier result
 records read
 material delta
 user action requested, if any
 timestamp
-\`\`\`
+```
 
 The review receipt may remain in the clerk's own local state. Public ledger
 records remain the shared, inspectable source of coordination.

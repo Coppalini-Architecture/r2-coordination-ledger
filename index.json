@@ -13,6 +13,19 @@
       "state": "OPEN",
       "needs_user": "yes",
       "subject": "Establish the public coordination ledger"
+    },
+    {
+      "id": "SL-0002",
+      "path": "ledger/SL-0002-ledger-verifier-repair.md",
+      "date": "2026-11-26",
+      "from": "Codex",
+      "to": "Both",
+      "type": "PROPOSAL",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@bb7985466518d141012e0b7042111238932c6372",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "yes",
+      "subject": "Repair public-ledger verifier integrity boundaries"
     }
   ]
-}\n
+}
