@@ -1,0 +1,38 @@
+PHASE-CARRIER-CRT-ADAPTER check
+
+[maps]
+PASS gcd(4,137)=1 so Z548 = Z4 x Z137
+PASS row map is a bijection onto 0..547
+PASS CRT map is a bijection onto 0..547
+PASS A mod 4 = q and A mod 137 = s, 548 pairs
+PASS formula equals textbook CRT, 548 pairs
+PASS (q,s) -> row -> (q,s), 548 pairs
+PASS (q,s) -> CRT -> (q,s), 548 pairs
+PASS row -> CRT -> row, 548 ticks
+PASS CRT -> row -> CRT, 548 addresses
+permutation row->CRT: fixed points 140, first [0, 4, 8, 12, 16, 20, 24, 28], cycle count 276, cycle lengths [1, 2, 4]
+example: (q=0,s=0) u=0 A=0; (q=0,s=1) u=1 A=412; (q=3,s=0) u=411 A=411; (q=1,s=136) u=273 A=273
+
+[turn equivariance]
+PASS quarter turn is +137 in both orderings, 548 ticks
+PASS row->CRT commutes with +137, 548 ticks
+PASS CRT +1 advances q by one, 548 addresses
+PASS row +1 keeps q inside a sector run, 548 ticks
+PASS A = u + 137 ((-s) mod 4) mod 548: the adapter is the turn C1^(-s), 548 ticks
+PASS fixed points are exactly s = 0 mod 4
+
+[readers over the carrier]
+PASS both geometry readers return (t, t_ref) through their inverse 14796 states: 3 lift bands x 548 ticks x 9 turns
+states whose two geometry payloads coincide: 3780 of 14796
+PASS retained-lift pair F04/F05/F06: equal CRT payload, distinct bytes
+R1 of SL-0011: n=4000000 a(s)=98 q=0 k=1; u=98 u_ref=509; A=372 A_ref=235
+
+[typed rejections]
+PASS reject q = 4: q out of range
+PASS reject s = 137: s out of range
+PASS reject A = 548: A out of range
+PASS reject u = -1: u out of range
+PASS reject bool as q: q out of range
+PASS reject geometry text not canonical: geometry payload not canonical
+
+RESULT PASS
