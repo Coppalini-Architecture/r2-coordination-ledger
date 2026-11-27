@@ -325,6 +325,19 @@
       "state": "CLOSED",
       "needs_user": "no",
       "subject": "M2-MOONLIGHT-BRIDGE-001: public ownership typing of m2 as the Moonlight phase tick of the R² completion ledger"
+    },
+    {
+      "id": "SL-0026",
+      "path": "ledger/SL-0026-earth-lorentzian-seam.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "CLOSURE",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@5ebf170eb5bbf0d7109279ae086b10a8702be098",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "EARTH-LORENTZIAN-SEAM-001: a static spherical Earth-reference Lorentzian carrier with an equatorial phase loop, invariant spacelike plane, and mirror return"
     }
   ]
 }

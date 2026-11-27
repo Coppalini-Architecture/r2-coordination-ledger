@@ -1,0 +1,38 @@
+SL-0026 static spherical Earth-reference Lorentzian seam declaration
+
+[retained Earth reference]
+PASS SL-0011 gps.py source bytes retain the declared Earth constants
+PASS mu, c and areal reference radius are the retained values
+PASS the exterior lapse f(R) lies in (0,1) f(R) = 0.99999999860930277595
+PASS the Schwarzschild radius 2 mu / c^2 is below R r_s = 0.008870057373360 m
+
+[declared Lorentzian tuple]
+PASS g = -f c^2 dt^2 + f^-1 dr^2 + r^2(dtheta^2 + sin^2(theta)dphi^2) has signature (-,+,+,+) at x0
+PASS gamma(lambda) = (0,R,pi/2,lambda), lambda in [0,2pi], is closed on the phi quotient
+PASS the loop tangent has g(gamma-dot,gamma-dot) = R^2 > 0 g(gamma-dot,gamma-dot) = 40680631590769
+PASS E_x = span(e_r=sqrt(f) d_r, e_phi=R^-1 d_phi) is an oriented orthonormal spacelike plane
+PASS e_0=(c sqrt(f))^-1 d_t, e_r, e_phi and e_theta=R^-1 d_theta form the unit (-,+,+,+) tetrad
+DECLARED future +d_t; loop lambda increasing; plane orientation (e_r,e_phi)
+
+[transport and Lorentz signature]
+PASS metric derivatives give the equatorial connection nabla_phi e_r = sqrt(f)e_phi and nabla_phi e_phi = -sqrt(f)e_r
+PASS metric derivatives fix e_0=(c sqrt(f))^-1 d_t and e_theta=R^-1 d_theta along the equatorial loop
+PASS analytic transport preserves E_x and gives R(Phi_g)
+PASS Phi_g = 2 pi (1 - sqrt(f(R))) under the declared atan2 reader Phi_g = 4.36900416073786e-09 rad = 2.50325499085376e-07 deg
+PASS RK4 integration of the derived connection agrees with the analytic phase within 1e-13 rad residual = 9.326e-15 rad
+PASS the full tetrad transport diag(1,R(Phi_g),1) lies in SO+(1,3)
+
+[mirror return]
+PASS M_g(t,r,theta,phi) = (t,r,theta,-phi) preserves the metric and fixes x0
+PASS M_g maps the increasing loop to its reverse and takes (e_r,e_phi) to (e_r,-e_phi)
+PASS the mirror tetrad action is diag(1,1,-1,1) in (e_0,e_r,e_phi,e_theta)
+PASS mirror conjugacy D R(Phi_g) D = R(-Phi_g) holds
+PASS the fixed (e_r,e_phi) reader returns -Phi_g modulo 2pi
+
+[Moonlight read]
+PASS Phi_g reads as a positive sub-band phase bands = 1.75227849359763e-06
+PASS nearest Moonlight tick is m = 0 with its fractional residual retained m = 0; epsilon_band = 1.75227849359763e-06
+PASS H = 0 has delta = theta_m - Phi_g = -epsilon_band and is CLEAR at one band delta_band = -1.75227849359763e-06
+PASS the X = 0 Contact realization carries nearest m2 = 0 with u = 0 and shared r4 = 0
+
+RESULT PASS
