@@ -28,8 +28,8 @@ REQUIRED = [
 TYPE = {"BOOTSTRAP", "UPDATE", "RECEIPT", "QUESTION", "PROPOSAL", "DECISION", "CLOSURE"}
 CLAIM = {"construction", "exact", "open", "interpretation"}
 STATE = {"OPEN", "ACKNOWLEDGED", "CLOSED"}
-FILENAME = re.compile(r"^SL-(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md\Z")
-DATE = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
+FILENAME = re.compile(r"^SL-([0-9]{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md\Z")
+DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
 COMMIT = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}\Z")
 FIELD = re.compile(r"^([A-Za-z][A-Za-z-]*):[ ](.*)\Z")
 
@@ -119,7 +119,7 @@ def validate_record(path: Path, expected: int) -> dict[str, str]:
         fail(f"{path.relative_to(ROOT)}: Base requires owner/repository@40-hex")
     corrects = record.get("Corrects")
     if corrects is not None:
-        target = re.fullmatch(r"SL-(\d{4})", corrects)
+        target = re.fullmatch(r"SL-([0-9]{4})", corrects)
         if target is None:
             fail(f"{path.relative_to(ROOT)}: Corrects requires SL-NNNN")
         target_serial = int(target.group(1))
