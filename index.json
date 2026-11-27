@@ -182,6 +182,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "RETURN-SILENCE-001: the zero-residual return as the fixed point of the turn correction"
+    },
+    {
+      "id": "SL-0015",
+      "path": "ledger/SL-0015-public-statement-question.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "QUESTION",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@7b82bf7ef89faa3637311dd84d1c6ead293a0959",
+      "claim": "open",
+      "state": "OPEN",
+      "needs_user": "yes",
+      "subject": "One public statement for the SL-0007 carrier and the SL-0014 typing"
     }
   ]
 }
