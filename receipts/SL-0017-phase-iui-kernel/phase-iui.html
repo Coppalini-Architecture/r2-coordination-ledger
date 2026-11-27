@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase IUI</title>
+<style>
+/* Layout: one instrument. Two rings (row order, CRT order) left, readers right, trace and tests below. */
+:root {
+  --bg: #f4f2ee; --panel: #fbfaf8; --ink: #1d2230; --muted: #5d6475; --line: #d9d5cc;
+  --accent: #1f5f8b; --ok: #1f7a4d; --warn: #a35a00; --bad: #a3262a;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171f; --panel: #1b1f2a; --ink: #e6e8ee; --muted: #9aa1b2; --line: #2d3342;
+  --accent: #6db3e0; --ok: #5fc08a; --warn: #e0a24a; --bad: #e46a6e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171f; --panel: #1b1f2a; --ink: #e6e8ee; --muted: #9aa1b2; --line: #2d3342;
+  --accent: #6db3e0; --ok: #5fc08a; --warn: #e0a24a; --bad: #e46a6e; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
+body { padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 auto 12px; max-width: 1280px; }
+h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: .01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; display: grid; gap: 12px; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.rings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .rings { grid-template-columns: minmax(0, 1fr); } }
+.ring { border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+.ring svg { width: 100%; height: auto; display: block; touch-action: manipulation; cursor: crosshair; }
+.ring svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ring figcaption { font-size: 12px; color: var(--muted); padding: 2px 4px 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+button { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.op { font-family: var(--mono); }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.entry { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 10px; }
+label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 2px; }
+input[type="text"] { font: 13px var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; }
+#in-n { width: 13ch; } #in-s { width: 6ch; } #in-k { width: 8ch; }
+.preview { font: 12px var(--mono); color: var(--muted); min-height: 1.4em; margin-top: 6px; overflow-wrap: anywhere; }
+.msg { font-size: 12px; min-height: 1.3em; margin-top: 4px; }
+.msg.bad { color: var(--bad); }
+.readers { display: grid; gap: 8px; }
+.reader { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-width: 0; }
+.reader .hd { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.reader code, .reader pre { font: 12px/1.35 var(--mono); margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.reader pre.glyph { white-space: pre; overflow-x: auto; font-size: 8px; line-height: 1.15; letter-spacing: 0; }
+.tag { font: 11px var(--mono); padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); }
+.tag.changed { color: var(--warn); border-color: var(--warn); } .tag.held { color: var(--ok); border-color: var(--ok); }
+.swatch { height: 18px; border-radius: 3px; border: 1px solid var(--line); margin-top: 4px; }
+.wide { grid-column: 1 / -1; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 12px var(--mono); }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+td.ok { color: var(--ok); } td.bad { color: var(--bad); }
+textarea { width: 100%; min-height: 70px; font: 12px var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
+pre.tests { font: 12px/1.4 var(--mono); margin: 4px 0 0; white-space: pre-wrap; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.pass { color: var(--ok); } .fail { color: var(--bad); }
+.lift { width: 100%; height: 70px; display: block; }
+@media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Phase IUI</h1>
+  <p>One finite state (n, s, k). Every reader below is a view of it; every action resolves to a named operator and appends to the trace.</p>
+</header>
+<main>
+  <section aria-label="Contact field">
+    <h2>Contact field, 548 addresses</h2>
+    <div class="rings">
+      <figure class="ring" style="margin:0"><svg id="ring-row" viewBox="-1150 -1150 2300 2300" tabindex="0" role="img" aria-label="Row-ordered ring. Click an address to relocate; arrow keys move one address."></svg><figcaption>Row order, u = 137q + s</figcaption></figure>
+      <figure class="ring" style="margin:0"><svg id="ring-crt" viewBox="-1150 -1150 2300 2300" tabindex="0" role="img" aria-label="CRT-ordered ring. Click an address to relocate; arrow keys move one address."></svg><figcaption>CRT order, A = s + 137((q - s) mod 4)</figcaption></figure>
+    </div>
+    <div class="preview" id="preview" aria-live="polite">Hover a ring to preview an address; click to relocate. Filled: current. Open: reference. Dashed: antipode (u + 274).</div>
+    <div class="controls" role="group" aria-label="Operators">
+      <button class="op" id="b-tm1" title="turn(-1): C1 inverse on the current tick">&#8630; &minus;&frac14;</button>
+      <button class="op" id="b-t1" title="turn(+1): quarter turn">&#8631; +&frac14;</button>
+      <button class="op" id="b-t2" title="turn(+2): half turn, C1&sup2; = &minus;I">half</button>
+      <button class="op" id="b-mir" title="mirror: u to &minus;u, turn to its inverse">mirror &Pi;</button>
+      <button class="op" id="b-corr" title="return: (n,s,k) to (n&minus;k, s, 0)">return</button>
+      <button class="op" id="b-end" title="endurance: n + 4, tick held, lift advances">endure E</button>
+      <button id="b-inv" title="append the inverse of the last operator">inverse</button>
+    </div>
+    <div class="entry">
+      <label for="in-n">n<input type="text" id="in-n" inputmode="numeric" autocomplete="off"></label>
+      <label for="in-s">s (0..136)<input type="text" id="in-s" inputmode="numeric" autocomplete="off"></label>
+      <label for="in-k">k<input type="text" id="in-k" inputmode="numeric" autocomplete="off"></label>
+      <button class="primary" id="b-enter">Start session at (n, s, k)</button>
+    </div>
+    <div class="controls" role="group" aria-label="Presets">
+      <button id="p1" title="SL-0011 receipt R1">GPS R1 k=+1</button>
+      <button id="p2" title="SL-0011 receipt R2">GPS R2 k=&minus;2</button>
+      <button id="p3" title="SL-0011 receipt R3">GPS R3 k=0</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <h2 style="margin-top:12px">Lift c over the trace</h2>
+    <svg class="lift" id="lift" viewBox="0 0 400 70" preserveAspectRatio="none" role="img" aria-label="Lift c against trace step"></svg>
+  </section>
+
+  <section aria-label="Readers">
+    <h2>Direct readers</h2>
+    <div class="readers" id="readers"></div>
+  </section>
+
+  <section class="wide" aria-label="Trace">
+    <h2>Trace: before, operator, after, inverse check, receipt</h2>
+    <div class="scroll"><table id="trace"><thead><tr><th>#</th><th>before (n,s,k)</th><th>operator</th><th>after</th><th>inverse / return check</th><th>receipt</th></tr></thead><tbody></tbody></table></div>
+    <div class="controls">
+      <button id="b-export">Show session receipt</button>
+      <button id="b-copy">Copy</button>
+      <button id="b-import">Replay pasted receipt</button>
+    </div>
+    <textarea id="ta" spellcheck="false" aria-label="Session receipt JSON" placeholder="Session receipt JSON appears here. Paste one and replay it."></textarea>
+  </section>
+
+  <section class="wide" aria-label="Tests">
+    <h2>Test panel</h2>
+    <div class="controls"><button id="b-test">Run browser self-test</button></div>
+    <pre class="tests" id="tests"></pre>
+    <details><summary>Retained browser/Python parity receipt (receipts/SL-0017-phase-iui-kernel/RESULTS.txt)</summary><pre class="tests" id="retained"></pre></details>
+  </section>
+</main>
+<script id="kernel">
+/* PHASE-IUI kernel 001: pure, DOM-free port of PHASE-CARRIER-001 (SL-0010), the CRT adapter (SL-0012),
+ * the turn representation (SL-0013) and the return flow (SL-0014), plus typed operators on the state (n, s, k).
+ * Naming: s is the 137-sector (field `a` in SL-0010); q is the quarter phase (field `p`); u = 137 q + s; A is the CRT address.
+ * Exact integers only. n and k are BigInt (unbounded lift, as in Python); s, q, u, A are Numbers.
+ * Declared operators (new here, parity-tested against an independent Python reference):
+ *   turn(j):   (n, s, k) -> (n + j, s, k + j)        current advances j quarters, reference fixed; tick u -> u + 137 j
+ *   mirror:    (n, s, k) -> (-n - [s != 0], (137 - s) mod 137, -k)   the lift of u -> -u; reverses the turn
+ *   corr:      (n, s, k) -> (n - k, s, 0)              the return; equals turn(-k)
+ *   endure(m): (n, s, k) -> (n + 4 m, s, k)            holds the visible tick, advances the lift c by m
+ *   relocate(u'): c and k kept, (q, s) set from the tick u'
+ * UMD: module.exports in node, globalThis.PhaseKernel in a page. */
+(function (root, factory) {
+  const K = factory();
+  if (typeof module === "object" && module.exports) module.exports = K; else root.PhaseKernel = K;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const SCHEMA = "R2-PHASE-CARRIER/001", N_ADDR = 137, N_TICK = 548, RADIUS = 1000, PALETTE = 1, LEXICON = 1;
+  const QUARTERS = ["north", "east", "south", "west"];
+  const C1_POWERS = [[[1, 0], [0, 1]], [[0, -1], [1, 0]], [[-1, 0], [0, -1]], [[0, 1], [-1, 0]]];
+  const INT = "(0|-?[1-9][0-9]*)";
+  const fail = (m) => { throw new Error(m); };
+  const big = (x) => (typeof x === "bigint" ? x : fail("lift must be BigInt"));
+  const fdiv = (a, b) => { const q = a / b; return (a % b !== 0n && (a < 0n) !== (b < 0n)) ? q - 1n : q; };
+  const fmod = (a, b) => a - fdiv(a, b) * b;
+  const mod = (a, b) => ((a % b) + b) % b;
+
+  function state(n, s, k) {
+    big(n); big(k);
+    if (!Number.isInteger(s) || s < 0 || s >= N_ADDR) fail("s out of range 0..136");
+    return Object.freeze({ n, s, k });
+  }
+  const parts = (st) => {
+    const c = fdiv(st.n, 4n), q = Number(fmod(st.n, 4n)), nRef = st.n - st.k;
+    const cRef = fdiv(nRef, 4n), qRef = Number(fmod(nRef, 4n)), r = Number(fmod(st.k, 4n));
+    return { c, q, u: N_ADDR * q + st.s, nRef, cRef, qRef, uRef: N_ADDR * qRef + st.s, d: Math.min(r, 4 - r) };
+  };
+  const eq = (a, b) => a.n === b.n && a.s === b.s && a.k === b.k;
+  const pad3 = (x) => String(x).padStart(3, "0");
+
+  /* canonical bytes */
+  function canonicalBytes(st) { return `${SCHEMA} n=${st.n} a=${pad3(st.s)} k=${st.k} palette=${PALETTE} lexicon=${LEXICON}\n`; }
+  function decodeBytes(text) {
+    if (!/^[\x00-\x7f]*$/.test(text)) fail("canonical bytes rejected");
+    const m = new RegExp(`^${SCHEMA.replace("/", "\\/")} n=${INT} a=([0-9]{3}) k=${INT} palette=${PALETTE} lexicon=${LEXICON}\\n$`).exec(text);
+    if (!m) fail("canonical bytes rejected");
+    return state(BigInt(m[1]), parseInt(m[2], 10), BigInt(m[3]));
+  }
+
+  /* coordinate table: 1000 (cos, sin)(2 pi t / 548), BigInt Taylor series, round half even */
+  const PI_DIGITS = "31415926535897932384626433832795028841971693993751058209749445923078164062862";
+  const SC = 10n ** 90n, PI_S = BigInt(PI_DIGITS) * 10n ** 14n;     // pi scaled by 1e90 (76 given decimals, zero padded)
+  let TABLE = null;
+  function table() {
+    if (TABLE) return TABLE;
+    const out = [];
+    const rhe = (v) => { const f = fdiv(v, SC), rem = v - f * SC; return Number(2n * rem > SC || (2n * rem === SC && (f & 1n) === 1n) ? f + 1n : f); };
+    for (let t = 0; t < N_TICK; t++) {
+      const th = (PI_S * BigInt(t)) / 274n;
+      let cos = 0n, sin = 0n, tc = SC, ts = th;
+      for (let m = 0n; m < 90n; m++) {
+        cos += tc; sin += ts;
+        tc = -((tc * th) / SC * th) / SC / ((2n * m + 1n) * (2n * m + 2n));
+        ts = -((ts * th) / SC * th) / SC / ((2n * m + 2n) * (2n * m + 3n));
+      }
+      out.push(Object.freeze([rhe(1000n * cos), rhe(1000n * sin)]));
+    }
+    return (TABLE = Object.freeze(out));
+  }
+
+  /* glyph */
+  function glyph(st) {
+    const p = parts(st), rows = [0, 1, 2, 3].map(() => Array(N_ADDR).fill("."));
+    rows[p.qRef][st.s] = "o"; rows[p.q][st.s] = p.q === p.qRef ? "@" : "#";
+    return ["R2-GLYPH/1", ...rows.map((r) => r.join("")), `c=${p.c} c_ref=${p.cRef}`].join("\n") + "\n";
+  }
+  function decodeGlyph(text) {
+    const L = text.split("\n");
+    if (L.length !== 7 || L[6] !== "" || L[0] !== "R2-GLYPH/1") fail("glyph frame rejected");
+    const cur = [], ref = [];
+    for (let p = 0; p < 4; p++) {
+      const row = L[1 + p];
+      if (row.length !== N_ADDR || /[^.o#@]/.test(row)) fail("glyph row rejected");
+      for (let a = 0; a < N_ADDR; a++) { if ("#@".includes(row[a])) cur.push([p, a]); if ("o@".includes(row[a])) ref.push([p, a]); }
+    }
+    const m = new RegExp(`^c=${INT} c_ref=${INT}$`).exec(L[5]);
+    if (cur.length !== 1 || ref.length !== 1 || cur[0][1] !== ref[0][1] || !m) fail("glyph cells rejected");
+    const n = 4n * BigInt(m[1]) + BigInt(cur[0][0]), nRef = 4n * BigInt(m[2]) + BigInt(ref[0][0]);
+    return state(n, cur[0][1], n - nRef);
+  }
+
+  /* algebra */
+  const matText = (m) => `[[${m[0][0]},${m[0][1]}],[${m[1][0]},${m[1][1]}]]`;
+  function algebra(st) { const p = parts(st); return `n=${st.n} c=${p.c} p=${p.q} a=${pad3(st.s)} t=${p.u} k=${st.k} C1^k=${matText(C1_POWERS[Number(fmod(st.k, 4n))])}`; }
+  function decodeAlgebra(text) {
+    const m = new RegExp(`^n=${INT} c=${INT} p=([0-3]) a=([0-9]{3}) t=(0|[1-9][0-9]*) k=${INT} C1\\^k=(\\[\\[[-0-9,\\[\\]]+)$`).exec(text);
+    if (!m) fail("algebra row rejected");
+    const n = BigInt(m[1]), c = BigInt(m[2]), p = parseInt(m[3], 10), a = parseInt(m[4], 10), t = parseInt(m[5], 10), k = BigInt(m[6]);
+    if (n !== 4n * c + BigInt(p) || t !== N_ADDR * p + a || m[7] !== matText(C1_POWERS[Number(fmod(k, 4n))])) fail("algebra row inconsistent");
+    return state(n, a, k);
+  }
+
+  /* geometry (row ticks, or CRT addresses through the same drawing) */
+  function geometryFromTicks(t, tRef) {
+    const T = table(), [x, y] = T[t], [xr, yr] = T[tRef];
+    return [
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="${SCHEMA}">`,
+      `<circle cx="0" cy="0" r="${RADIUS}" fill="none" stroke="black"/>`,
+      `<line x1="${xr}" y1="${-yr}" x2="${x}" y2="${-y}" stroke="black"/>`,
+      `<circle cx="${xr}" cy="${-yr}" r="12" fill="none" stroke="black"/>`,
+      `<circle cx="${x}" cy="${-y}" r="12" fill="black"/>`,
+      "</svg>",
+    ].join("\n") + "\n";
+  }
+  const geometry = (st) => { const p = parts(st); return geometryFromTicks(p.u, p.uRef); };
+  let INDEX = null;
+  function decodeGeometry(text) {
+    const m = new RegExp(`<line x1="${INT}" y1="${INT}" x2="${INT}" y2="${INT}" stroke="black"/>`).exec(text);
+    if (!m) fail("geometry payload rejected");
+    if (!INDEX) { INDEX = new Map(); table().forEach(([x, y], t) => INDEX.set(x + "," + y, t)); }
+    const xr = +m[1], yr = -m[2], x = +m[3], y = -m[4];
+    if (!INDEX.has(x + "," + y) || !INDEX.has(xr + "," + yr)) fail("geometry point not in table");
+    const t = INDEX.get(x + "," + y), tRef = INDEX.get(xr + "," + yr);
+    if (text !== geometryFromTicks(t, tRef)) fail("geometry payload not canonical");
+    return [t, tRef];
+  }
+
+  /* colour */
+  function hueMilli(t) {
+    const num = 90000 * t, q = Math.floor(num / N_ADDR), r = num - q * N_ADDR;
+    return 2 * r > N_ADDR || (2 * r === N_ADDR && q % 2 === 1) ? q + 1 : q;
+  }
+  function colourFrom(t, d) { const h = hueMilli(t); return `oklch(0.${pad3(900 - 150 * d)} 0.${pad3(40 * d)} ${Math.floor(h / 1000)}.${pad3(h % 1000)})`; }
+  const colour = (st) => { const p = parts(st); return colourFrom(p.u, p.d); };
+  function decodeColour(text) {
+    const m = /^oklch\(0\.([0-9]{3}) 0\.([0-9]{3}) ([0-9]{1,3})\.([0-9]{3})\)$/.exec(text);
+    if (!m) fail("colour payload rejected");
+    const chroma = parseInt(m[2], 10), d = Math.floor(chroma / 40), hh = parseInt(m[3] + m[4], 10);
+    const num = hh * N_ADDR, q = Math.floor(num / 90000), r = num - q * 90000;
+    const t = 2 * r > 90000 || (2 * r === 90000 && q % 2 === 1) ? q + 1 : q;      // half-even, as Python round
+    if (chroma % 40 || ![0, 1, 2].includes(d) || t < 0 || t >= N_TICK || text !== colourFrom(t, d)) fail("colour payload not canonical");
+    return [t, d];
+  }
+
+  /* language */
+  const itok = (x) => (x < 0n ? "minus " : "") + (x < 0n ? -x : x).toString();
+  function language(st) { const p = parts(st); return `carry ${itok(p.c)} quarter ${QUARTERS[p.q]} address ${pad3(st.s)} turn ${itok(st.k)}.`; }
+  function decodeLanguage(text) {
+    const m = /^carry (minus )?(0|[1-9][0-9]*) quarter (north|east|south|west) address ([0-9]{3}) turn (minus )?(0|[1-9][0-9]*)\.$/.exec(text);
+    if (!m || (m[1] && m[2] === "0") || (m[5] && m[6] === "0")) fail("sentence rejected");
+    const c = m[1] ? -BigInt(m[2]) : BigInt(m[2]), k = m[5] ? -BigInt(m[6]) : BigInt(m[6]);
+    return state(4n * c + BigInt(QUARTERS.indexOf(m[3])), parseInt(m[4], 10), k);
+  }
+
+  /* CRT adapter and pi-frame (SL-0012, SL-0014) */
+  const checkTick = (u, name) => { if (!Number.isInteger(u) || u < 0 || u >= N_TICK) fail(name + " out of range"); return u; };
+  const crtFromQS = (q, s) => { if (!Number.isInteger(q) || q < 0 || q > 3 || !Number.isInteger(s) || s < 0 || s >= N_ADDR) fail("q or s out of range"); return s + N_ADDR * mod(q - s, 4); };
+  const qsFromRow = (u) => { checkTick(u, "u"); return [Math.floor(u / N_ADDR), u % N_ADDR]; };
+  const qsFromCrt = (A) => { checkTick(A, "A"); return [A % 4, A % N_ADDR]; };
+  const crtFromRow = (u) => crtFromQS(...qsFromRow(u));
+  const rowFromCrt = (A) => { const [q, s] = qsFromCrt(A); return N_ADDR * q + s; };
+  const piFrame = (u) => checkTick(u, "u") % 274;
+  const geometryCrt = (st) => { const p = parts(st); return geometryFromTicks(crtFromRow(p.u), crtFromRow(p.uRef)); };
+  const decodeGeometryCrt = (text) => { const [A, ARef] = decodeGeometry(text); return [rowFromCrt(A), rowFromCrt(ARef)]; };
+
+  /* typed operators */
+  const turn = (st, j) => state(st.n + big(j), st.s, st.k + j);
+  const mirror = (st) => state(-st.n - (st.s !== 0 ? 1n : 0n), (N_ADDR - st.s) % N_ADDR, -st.k);
+  const corr = (st) => state(st.n - st.k, st.s, 0n);
+  const endure = (st, m) => state(st.n + 4n * big(m), st.s, st.k);
+  const relocate = (st, u) => { const [q, s] = qsFromRow(u); return state(4n * fdiv(st.n, 4n) + BigInt(q), s, st.k); };
+  const OPS = {
+    turn: { apply: (st, a) => turn(st, a), inverse: (before, a) => ({ op: "turn", arg: -a }) },
+    mirror: { apply: (st) => mirror(st), inverse: () => ({ op: "mirror", arg: null }) },
+    corr: { apply: (st) => corr(st), inverse: (before) => ({ op: "turn", arg: before.k }) },
+    endure: { apply: (st, a) => endure(st, a), inverse: (before, a) => ({ op: "endure", arg: -a }) },
+    relocate: { apply: (st, a) => relocate(st, a), inverse: (before) => ({ op: "relocate", arg: parts(before).u }) },
+  };
+  function apply(st, op, arg) { const o = OPS[op] || fail("unknown operator"); return o.apply(st, arg); }
+
+  /* append-only trace: before -> operator -> after -> inverse check -> receipt line */
+  const sha256 = (function () {
+    const K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+    const rr = (x, n) => (x >>> n) | (x << (32 - n));
+    return function (str) {
+      const b = []; for (const ch of str) { let c = ch.codePointAt(0); if (c < 0x80) b.push(c); else if (c < 0x800) b.push(0xc0 | c >> 6, 0x80 | c & 63); else if (c < 0x10000) b.push(0xe0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63); else b.push(0xf0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63); }
+      const bl = b.length; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+      const hi = Math.floor(bl * 8 / 4294967296), lo = (bl * 8) >>> 0; b.push(hi >>> 24, hi >>> 16 & 255, hi >>> 8 & 255, hi & 255, lo >>> 24, lo >>> 16 & 255, lo >>> 8 & 255, lo & 255);
+      let h = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+      const w = new Uint32Array(64);
+      for (let i = 0; i < b.length; i += 64) {
+        for (let j = 0; j < 16; j++) w[j] = (b[i + 4 * j] << 24) | (b[i + 4 * j + 1] << 16) | (b[i + 4 * j + 2] << 8) | b[i + 4 * j + 3];
+        for (let j = 16; j < 64; j++) { const s0 = rr(w[j-15], 7) ^ rr(w[j-15], 18) ^ (w[j-15] >>> 3), s1 = rr(w[j-2], 17) ^ rr(w[j-2], 19) ^ (w[j-2] >>> 10); w[j] = (w[j-16] + s0 + w[j-7] + s1) | 0; }
+        let [a, bb, c, d, e, f, g, hh] = h;
+        for (let j = 0; j < 64; j++) {
+          const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K[j] + w[j]) | 0;
+          const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+        }
+        h = new Uint32Array([h[0] + a, h[1] + bb, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + hh]);
+      }
+      return Array.from(h, (x) => x.toString(16).padStart(8, "0")).join("");
+    };
+  })();
+
+  const stateText = (st) => `${st.n},${pad3(st.s)},${st.k}`;
+  function traceNew(st) { return Object.freeze({ start: st, entries: Object.freeze([]), head: st }); }
+  function traceStep(tr, op, arg) {
+    const before = tr.head;
+    let after, status, rejected = null;
+    try { after = apply(before, op, arg); } catch (e) { rejected = e.message; }
+    if (rejected !== null) {
+      const e = { i: tr.entries.length, before: stateText(before), op, arg: arg === undefined || arg === null ? null : String(arg), after: null, status: "REJECTED: " + rejected };
+      return Object.freeze({ start: tr.start, head: before, entries: Object.freeze([...tr.entries, Object.freeze({ ...e, receipt: sha256(JSON.stringify(e)) })]) });
+    }
+    const inv = OPS[op].inverse(before, arg);
+    const back = apply(after, inv.op, inv.arg);
+    status = eq(back, before) ? "INVERSE OK" : "INVERSE MISMATCH";
+    const e = { i: tr.entries.length, before: stateText(before), op, arg: arg === undefined || arg === null ? null : String(arg), after: stateText(after), status };
+    return Object.freeze({ start: tr.start, head: after, entries: Object.freeze([...tr.entries, Object.freeze({ ...e, receipt: sha256(JSON.stringify(e)) })]) });
+  }
+  function traceExport(tr) {
+    const body = { schema: "R2-IUI-TRACE/1", carrier: SCHEMA, start: stateText(tr.start), entries: tr.entries, head: stateText(tr.head) };
+    return JSON.stringify({ ...body, sha256: sha256(JSON.stringify(body)) });
+  }
+  function traceImport(text) {
+    const o = JSON.parse(text), { sha256: h, ...body } = o;
+    if (body.schema !== "R2-IUI-TRACE/1" || sha256(JSON.stringify(body)) !== h) fail("trace digest mismatch");
+    const parse = (t) => { const m = /^(0|-?[1-9][0-9]*),([0-9]{3}),(0|-?[1-9][0-9]*)$/.exec(t); if (!m) fail("trace state rejected"); return state(BigInt(m[1]), parseInt(m[2], 10), BigInt(m[3])); };
+    let tr = traceNew(parse(body.start));
+    for (const e of body.entries) {
+      const arg = e.arg === null ? undefined : (e.op === "relocate" ? parseInt(e.arg, 10) : BigInt(e.arg));
+      tr = traceStep(tr, e.op, arg);
+      const got = tr.entries[tr.entries.length - 1];
+      if (got.after !== e.after || got.status !== e.status || got.receipt !== e.receipt) fail("trace replay mismatch at " + e.i);
+    }
+    if (stateText(tr.head) !== body.head) fail("trace head mismatch");
+    return tr;
+  }
+
+  return { SCHEMA, N_ADDR, N_TICK, state, parts, eq, stateText, canonicalBytes, decodeBytes, table, glyph, decodeGlyph, algebra, decodeAlgebra,
+    geometryFromTicks, geometry, decodeGeometry, colourFrom, colour, decodeColour, language, decodeLanguage,
+    crtFromQS, qsFromRow, qsFromCrt, crtFromRow, rowFromCrt, piFrame, geometryCrt, decodeGeometryCrt,
+    turn, mirror, corr, endure, relocate, OPS, apply, sha256, traceNew, traceStep, traceExport, traceImport };
+});
+
+</script>
+<script>
+"use strict";
+const K = PhaseKernel;
+const RETAINED = "PHASE-IUI-KERNEL-001 parity\n\n[primitives]\nPASS sha256: browser implementation equals hashlib 5 strings\nPASS coordinate table: 548 points equal\nPASS playable page embeds kernel.js byte for byte, once\n\n[exhaustive readers, 548 ticks x 3 lift bands x 9 turns, plus 192 large-lift fixtures]\nPASS browser == python: bytes 14988 states\nPASS browser == python: algebra 14988 states\nPASS browser == python: language 14988 states\nPASS browser == python: colour 14988 states\nPASS browser == python: glyph 14988 states\nPASS browser == python: geometry 14988 states\nPASS browser == python: geometryCrt 14988 states\nPASS browser == python: u 14988 states\nPASS browser == python: uRef 14988 states\nPASS browser == python: A 14988 states\nPASS browser == python: ARef 14988 states\nPASS browser == python: pi 14988 states\nPASS browser == python: c 14988 states\nPASS browser == python: ops 14988 states\nPASS browser inverse readers return the state (bytes, glyph, algebra, language)\nPASS browser inverse readers return the retained part (geometry, CRT geometry, colour)\n\n[operator relations, evaluated in the browser kernel over every state]\nPASS mirror is an involution 14988 states\nPASS mirror conjugates turn(j) to turn(-j), j in -1,1,2,3 14988 states\nPASS corr = turn(-k) 14988 states\nPASS corr is idempotent 14988 states\nPASS turn(1) then turn(-1) is the identity 14988 states\nPASS turn adds 137 to the tick, mirror negates it 14988 states\nPASS endure holds u and u_ref and advances c by 1 14988 states\nPASS mirror conjugates endure(1) to endure(-1) 14988 states\nPASS endure commutes with turn and with corr 14988 states\nPASS corr lands on the reference tick with d = 0 14988 states\nPASS CRT address = u + 137((-s) mod 4) 14988 states\nPASS CRT round trip and pi-frame invariance 14988 states\n\n[typed rejections: browser and python agree on every input]\nPASS bytes: canonical accept 4000000,098,1\nPASS bytes: Arabic-Indic digit in n reject\nPASS bytes: missing LF reject\nPASS bytes: address not zero padded reject\nPASS bytes: k=-0 reject\nPASS bytes: leading zero in n reject\nPASS bytes: palette 2 reject\nPASS bytes: non-ASCII schema reject\nPASS glyph: canonical accept 4000000,098,1\nPASS glyph: header version reject\nPASS glyph: two current cells reject\nPASS glyph: leading zero in c reject\nPASS algebra: canonical accept 4000000,098,1\nPASS algebra: wrong matrix reject\nPASS algebra: n != 4c + p reject\nPASS algebra: leading zero in t reject\nPASS colour: canonical accept 98,1\nPASS colour: hue on a rounding tie reject\nPASS colour: chroma not a multiple of 40 reject\nPASS colour: hue 360 reject\nPASS language: canonical accept 4000000,098,1\nPASS language: minus zero lift reject\nPASS language: address not zero padded reject\nPASS language: minus zero turn reject\nPASS geometry: canonical accept 98,509\nPASS geometry: marker radius changed reject\nPASS geometry: point off the table reject\nPASS geometry: stroke changed reject\n\n[append-only trace, digest and replay]\nPASS trace from 4000000,098,1: export bytes equal 1288 bytes, head -3999992,026,-1\nPASS trace from 4000000,098,1: statuses equal and import replays to head INVERSE OK\nPASS trace from -5,000,0: export bytes equal 1047 bytes, head -9,000,0\nPASS trace from -5,000,0: statuses equal and import replays to head INVERSE OK,REJECTED: u out of range\n\nRESULT PASS\n";
+const RETAINED_SHA = "67f27d718dbcfdd99d67916aaf7c406340906c5b63f8b36062d549e2c6010422";
+const TABLE_DIGEST = "41359b2c6ee6a7b694bb7299c2f5dad6011ffc7688925ecf1792831e97d1cb92";
+const PRESETS = { p1: [4000000n, 98, 1n], p2: [3999999n, 12, -2n], p3: [4000000n, 136, 0n] };
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let trace = K.traceNew(K.state(...PRESETS.p1));
+let prevReaders = null, hoverU = null;
+
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const T = K.table();
+const hue = (u) => (360 * u / 548).toFixed(1);
+
+/* rings */
+function buildRing(svg, posOf) {
+  svg.textContent = "";
+  el("circle", { cx: 0, cy: 0, r: 1000, fill: "none", stroke: "var(--line)", "stroke-width": 4 }, svg);
+  const dots = el("g", {}, svg);
+  for (let u = 0; u < 548; u++) { const [x, y] = T[posOf(u)]; el("circle", { cx: x, cy: -y, r: u % 137 === 0 ? 11 : 6, fill: `oklch(0.72 0.09 ${hue(u)})`, opacity: u % 137 === 0 ? 1 : 0.8 }, dots); }
+  return el("g", { id: svg.id + "-mark" }, svg);
+}
+function mark(svg, posOf, p) {
+  const g = svg.querySelector("#" + svg.id + "-mark"); g.textContent = "";
+  const at = (u) => { const [x, y] = T[posOf(u)]; return [x, -y]; };
+  const [cx, cy] = at(p.u), [rx, ry] = at(p.uRef), [ax, ay] = at((p.u + 274) % 548);
+  el("line", { x1: rx, y1: ry, x2: cx, y2: cy, stroke: "var(--ink)", "stroke-width": 5 }, g);
+  el("circle", { cx: ax, cy: ay, r: 24, fill: "none", stroke: "var(--muted)", "stroke-width": 5, "stroke-dasharray": "10 8" }, g);
+  el("circle", { cx: rx, cy: ry, r: 26, fill: "none", stroke: "var(--ink)", "stroke-width": 6 }, g);
+  el("circle", { cx: cx, cy: cy, r: 24, fill: "var(--accent)", stroke: "var(--ink)", "stroke-width": 4 }, g);
+  if (hoverU !== null) { const [hx, hy] = at(hoverU); el("circle", { cx: hx, cy: hy, r: 30, fill: "none", stroke: "var(--accent)", "stroke-width": 5 }, g); }
+}
+const posRow = (u) => u, posCrt = (u) => K.crtFromRow(u);
+const rowSvg = $("ring-row"), crtSvg = $("ring-crt");
+buildRing(rowSvg, posRow); buildRing(crtSvg, posCrt);
+
+function tickAt(evt, svg, crt) {
+  const r = svg.getBoundingClientRect(), sx = 2300 / r.width, sy = 2300 / r.height;
+  const x = (evt.clientX - r.left) * sx - 1150, y = -((evt.clientY - r.top) * sy - 1150);
+  const pos = ((Math.round(Math.atan2(y, x) / (2 * Math.PI) * 548) % 548) + 548) % 548;
+  return crt ? K.rowFromCrt(pos) : pos;
+}
+for (const [svg, crt] of [[rowSvg, false], [crtSvg, true]]) {
+  svg.addEventListener("pointermove", (e) => { hoverU = tickAt(e, svg, crt); preview(); draw(); });
+  svg.addEventListener("pointerleave", () => { hoverU = null; preview(); draw(); });
+  svg.addEventListener("click", (e) => commit("relocate", tickAt(e, svg, crt)));
+  svg.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); const u = K.parts(trace.head).u; commit("relocate", (u + (e.key === "ArrowRight" ? 1 : 547)) % 548);
+  });
+}
+function preview() {
+  const box = $("preview");
+  if (hoverU === null) { box.textContent = "Hover a ring to preview an address; click to relocate. Filled: current. Open: reference. Dashed: antipode (u + 274)."; return; }
+  const [q, s] = K.qsFromRow(hoverU);
+  box.textContent = `u=${hoverU}  q=${q}  s=${s}  A=${K.crtFromRow(hoverU)}  pi-frame=${K.piFrame(hoverU)}  antipode u=${(hoverU + 274) % 548}`;
+}
+
+/* readers */
+function readers(st) {
+  const p = K.parts(st);
+  return [
+    ["Canonical bytes", "n, s, k", K.canonicalBytes(st).trim()],
+    ["Glyph", "n, s, k", K.glyph(st).trimEnd(), "glyph"],
+    ["Algebra", "n, s, k", K.algebra(st)],
+    ["Language", "n, s, k", K.language(st)],
+    ["Row geometry", "u, u_ref", `chord u_ref=${p.uRef} to u=${p.u}`],
+    ["CRT geometry", "A, A_ref", `chord A_ref=${K.crtFromRow(p.uRef)} to A=${K.crtFromRow(p.u)}`],
+    ["Colour", "u, d", K.colour(st), "colour"],
+    ["pi-frame", "u mod 274", `u mod 274 = ${K.piFrame(p.u)}  (q mod 2, s) = (${p.q % 2}, ${st.s})   reference: ${K.piFrame(p.uRef)}`],
+  ];
+}
+function renderReaders(st) {
+  const list = readers(st), box = $("readers"); box.textContent = "";
+  list.forEach(([name, keeps, val, kind], i) => {
+    const d = document.createElement("div"); d.className = "reader";
+    const hd = document.createElement("div"); hd.className = "hd";
+    const l = document.createElement("span"); l.textContent = `${name} · keeps ${keeps}`;
+    const tag = document.createElement("span"); tag.className = "tag";
+    if (prevReaders) { const same = prevReaders[i] === val; tag.textContent = same ? "held" : "changed"; tag.classList.add(same ? "held" : "changed"); }
+    hd.append(l, tag); d.appendChild(hd);
+    const body = document.createElement(kind === "glyph" ? "pre" : "code"); if (kind === "glyph") body.className = "glyph"; body.textContent = val; d.appendChild(body);
+    if (kind === "colour") { const sw = document.createElement("div"); sw.className = "swatch"; sw.style.background = val; d.appendChild(sw); }
+    box.appendChild(d);
+  });
+  prevReaders = list.map((r) => r[2]);
+}
+
+/* trace table and lift plot */
+function renderTrace() {
+  const tb = $("trace").querySelector("tbody"); tb.textContent = "";
+  const rows = [{ i: "start", before: "", op: "enter", arg: null, after: K.stateText(trace.start), status: "", receipt: "" }, ...trace.entries];
+  for (const e of rows) {
+    const tr = document.createElement("tr");
+    const opText = e.op + (e.arg !== null && e.arg !== undefined ? "(" + e.arg + ")" : "");
+    const cells = [String(e.i), e.before, opText, e.after === null ? "none" : e.after, e.status, e.receipt ? e.receipt.slice(0, 12) : ""];
+    cells.forEach((c, j) => { const td = document.createElement("td"); td.textContent = c; if (j === 4) td.className = c.startsWith("INVERSE OK") ? "ok" : (c ? "bad" : ""); tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+}
+function renderLift() {
+  const svg = $("lift"); svg.textContent = "";
+  const states = [trace.start];
+  for (const e of trace.entries) if (e.after !== null) { const m = /^(-?\d+),(\d{3}),(-?\d+)$/.exec(e.after); states.push(K.state(BigInt(m[1]), +m[2], BigInt(m[3]))); }
+  const cs = states.map((s) => Number(K.parts(s).c - K.parts(states[0]).c)), lo = Math.min(...cs, 0), hi = Math.max(...cs, 1), W = 400, H = 70;
+  const X = (i) => 10 + (states.length > 1 ? i * (W - 20) / (states.length - 1) : 0), Y = (v) => H - 10 - (v - lo) * (H - 20) / (hi - lo);
+  el("line", { x1: 0, y1: Y(0), x2: W, y2: Y(0), stroke: "var(--line)", "stroke-width": 1 }, svg);
+  el("polyline", { points: cs.map((v, i) => `${X(i)},${Y(v)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, svg);
+  cs.forEach((v, i) => el("circle", { cx: X(i), cy: Y(v), r: i === cs.length - 1 ? 3.2 : 1.8, fill: "var(--accent)" }, svg));
+}
+
+function draw() { const p = K.parts(trace.head); mark(rowSvg, posRow, p); mark(crtSvg, posCrt, p); }
+function render() {
+  renderReaders(trace.head); renderTrace(); renderLift(); draw(); preview();
+  const st = trace.head; $("in-n").value = String(st.n); $("in-s").value = String(st.s); $("in-k").value = String(st.k);
+}
+function say(text, bad) { const m = $("msg"); m.textContent = text; m.className = "msg" + (bad ? " bad" : ""); }
+function commit(op, arg) {
+  trace = K.traceStep(trace, op, arg);
+  const last = trace.entries[trace.entries.length - 1];
+  say(last.status.startsWith("REJECTED") ? last.status : `${op}: ${last.before} to ${last.after}  (${last.status})`, !last.status.startsWith("INVERSE OK"));
+  render();
+}
+function start(n, s, k) { trace = K.traceNew(K.state(n, s, k)); prevReaders = null; say(`Session started at ${K.stateText(trace.head)}.`); render(); }
+
+$("b-tm1").onclick = () => commit("turn", -1n); $("b-t1").onclick = () => commit("turn", 1n); $("b-t2").onclick = () => commit("turn", 2n);
+$("b-mir").onclick = () => commit("mirror"); $("b-corr").onclick = () => commit("corr"); $("b-end").onclick = () => commit("endure", 1n);
+$("b-inv").onclick = () => {
+  const last = [...trace.entries].reverse().find((e) => e.after !== null);
+  if (!last) { say("Nothing to invert yet.", true); return; }
+  const m = /^(-?\d+),(\d{3}),(-?\d+)$/.exec(last.before), before = K.state(BigInt(m[1]), +m[2], BigInt(m[3]));
+  const arg = last.arg === null ? undefined : (last.op === "relocate" ? parseInt(last.arg, 10) : BigInt(last.arg));
+  const inv = K.OPS[last.op].inverse(before, arg);
+  commit(inv.op, inv.arg === null ? undefined : inv.arg);
+};
+$("b-enter").onclick = () => {
+  const n = $("in-n").value.trim(), s = $("in-s").value.trim(), k = $("in-k").value.trim();
+  const INT = /^(0|-?[1-9][0-9]*)$/;
+  if (!INT.test(n) || !INT.test(k) || !/^(0|[1-9][0-9]{0,2})$/.test(s)) { say("Enter n and k as plain integers and s as 0 to 136, with no leading zeros.", true); return; }
+  try { start(BigInt(n), parseInt(s, 10), BigInt(k)); } catch (e) { say(e.message + ". Use s from 0 to 136.", true); }
+};
+for (const id of ["p1", "p2", "p3"]) $(id).onclick = () => start(...PRESETS[id]);
+$("b-export").onclick = () => { $("ta").value = K.traceExport(trace); say("Session receipt written below."); };
+$("b-copy").onclick = async () => { const t = $("ta").value || K.traceExport(trace); $("ta").value = t; try { await navigator.clipboard.writeText(t); say("Copied."); } catch (e) { $("ta").select(); say("Copy was refused here; the text is selected, copy it by hand.", true); } };
+$("b-import").onclick = () => { try { trace = K.traceImport($("ta").value); prevReaders = null; say(`Replayed ${trace.entries.length} entries; head ${K.stateText(trace.head)}; digest verified.`); render(); } catch (e) { say("Receipt rejected: " + e.message, true); } };
+
+/* tests */
+function selfTest() {
+  const lines = []; let ok = true;
+  const add = (label, cond, extra) => { ok = ok && cond; lines.push(`<span class="${cond ? "pass" : "fail"}">${cond ? "PASS" : "FAIL"}</span> ${label}${extra ? " " + extra : ""}`); };
+  const digest = K.sha256(T.map((p) => p[0] + ":" + p[1]).join(","));
+  add("coordinate table digest equals the Python table digest", digest === TABLE_DIGEST, digest.slice(0, 16) + "…");
+  add("retained parity receipt digest", K.sha256(RETAINED) === RETAINED_SHA, RETAINED_SHA.slice(0, 16) + "…");
+  let n = 0, bad = 0;
+  for (const c of [-1n, 0n, 5n]) for (let q = 0n; q < 4n; q++) for (let s = 0; s < 137; s++) for (let k = -4n; k <= 4n; k++) {
+    const st = K.state(4n * c + q, s, k), p = K.parts(st); n++;
+    const good =
+      K.eq(K.decodeBytes(K.canonicalBytes(st)), st) && K.eq(K.decodeGlyph(K.glyph(st)), st) && K.eq(K.decodeAlgebra(K.algebra(st)), st) && K.eq(K.decodeLanguage(K.language(st)), st) &&
+      K.decodeGeometry(K.geometry(st)).join() === [p.u, p.uRef].join() && K.decodeGeometryCrt(K.geometryCrt(st)).join() === [p.u, p.uRef].join() && K.decodeColour(K.colour(st)).join() === [p.u, p.d].join() &&
+      K.eq(K.mirror(K.mirror(st)), st) && K.eq(K.mirror(K.turn(K.mirror(st), 1n)), K.turn(st, -1n)) && K.eq(K.corr(st), K.turn(st, -st.k)) && K.eq(K.corr(K.corr(st)), K.corr(st)) &&
+      K.parts(K.endure(st, 1n)).u === p.u && K.rowFromCrt(K.crtFromRow(p.u)) === p.u;
+    if (!good) bad++;
+  }
+  add("readers, inverses and operator relations", bad === 0, `${n} states, ${bad} failures`);
+  let tr = K.traceNew(K.state(4000000n, 98, 1n)); for (const [o, a] of [["corr"], ["mirror"], ["turn", 1n], ["endure", 2n], ["relocate", 300]]) tr = K.traceStep(tr, o, a);
+  add("trace export replays to its head", K.stateText(K.traceImport(K.traceExport(tr)).head) === K.stateText(tr.head));
+  add("tampered receipt is rejected", (() => { try { K.traceImport(K.traceExport(tr).replace('"op":"corr"', '"op":"mirror"')); return false; } catch (e) { return true; } })());
+  $("tests").innerHTML = lines.join("\n") + `\n<span class="${ok ? "pass" : "fail"}">${ok ? "RESULT PASS" : "RESULT FAIL"}</span>`;
+}
+$("b-test").onclick = selfTest;
+$("retained").textContent = RETAINED;
+render(); selfTest();
+</script>
+</body>
+</html>

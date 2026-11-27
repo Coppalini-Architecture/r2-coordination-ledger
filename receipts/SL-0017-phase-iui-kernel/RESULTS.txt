@@ -1,0 +1,76 @@
+PHASE-IUI-KERNEL-001 parity
+
+[primitives]
+PASS sha256: browser implementation equals hashlib 5 strings
+PASS coordinate table: 548 points equal
+PASS playable page embeds kernel.js byte for byte, once
+
+[exhaustive readers, 548 ticks x 3 lift bands x 9 turns, plus 192 large-lift fixtures]
+PASS browser == python: bytes 14988 states
+PASS browser == python: algebra 14988 states
+PASS browser == python: language 14988 states
+PASS browser == python: colour 14988 states
+PASS browser == python: glyph 14988 states
+PASS browser == python: geometry 14988 states
+PASS browser == python: geometryCrt 14988 states
+PASS browser == python: u 14988 states
+PASS browser == python: uRef 14988 states
+PASS browser == python: A 14988 states
+PASS browser == python: ARef 14988 states
+PASS browser == python: pi 14988 states
+PASS browser == python: c 14988 states
+PASS browser == python: ops 14988 states
+PASS browser inverse readers return the state (bytes, glyph, algebra, language)
+PASS browser inverse readers return the retained part (geometry, CRT geometry, colour)
+
+[operator relations, evaluated in the browser kernel over every state]
+PASS mirror is an involution 14988 states
+PASS mirror conjugates turn(j) to turn(-j), j in -1,1,2,3 14988 states
+PASS corr = turn(-k) 14988 states
+PASS corr is idempotent 14988 states
+PASS turn(1) then turn(-1) is the identity 14988 states
+PASS turn adds 137 to the tick, mirror negates it 14988 states
+PASS endure holds u and u_ref and advances c by 1 14988 states
+PASS mirror conjugates endure(1) to endure(-1) 14988 states
+PASS endure commutes with turn and with corr 14988 states
+PASS corr lands on the reference tick with d = 0 14988 states
+PASS CRT address = u + 137((-s) mod 4) 14988 states
+PASS CRT round trip and pi-frame invariance 14988 states
+
+[typed rejections: browser and python agree on every input]
+PASS bytes: canonical accept 4000000,098,1
+PASS bytes: Arabic-Indic digit in n reject
+PASS bytes: missing LF reject
+PASS bytes: address not zero padded reject
+PASS bytes: k=-0 reject
+PASS bytes: leading zero in n reject
+PASS bytes: palette 2 reject
+PASS bytes: non-ASCII schema reject
+PASS glyph: canonical accept 4000000,098,1
+PASS glyph: header version reject
+PASS glyph: two current cells reject
+PASS glyph: leading zero in c reject
+PASS algebra: canonical accept 4000000,098,1
+PASS algebra: wrong matrix reject
+PASS algebra: n != 4c + p reject
+PASS algebra: leading zero in t reject
+PASS colour: canonical accept 98,1
+PASS colour: hue on a rounding tie reject
+PASS colour: chroma not a multiple of 40 reject
+PASS colour: hue 360 reject
+PASS language: canonical accept 4000000,098,1
+PASS language: minus zero lift reject
+PASS language: address not zero padded reject
+PASS language: minus zero turn reject
+PASS geometry: canonical accept 98,509
+PASS geometry: marker radius changed reject
+PASS geometry: point off the table reject
+PASS geometry: stroke changed reject
+
+[append-only trace, digest and replay]
+PASS trace from 4000000,098,1: export bytes equal 1288 bytes, head -3999992,026,-1
+PASS trace from 4000000,098,1: statuses equal and import replays to head INVERSE OK
+PASS trace from -5,000,0: export bytes equal 1047 bytes, head -9,000,0
+PASS trace from -5,000,0: statuses equal and import replays to head INVERSE OK,REJECTED: u out of range
+
+RESULT PASS

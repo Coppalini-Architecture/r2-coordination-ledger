@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase IUI</title>
+<style>
+/* Layout: one instrument. Two rings (row order, CRT order) left, readers right, trace and tests below. */
+:root {
+  --bg: #f4f2ee; --panel: #fbfaf8; --ink: #1d2230; --muted: #5d6475; --line: #d9d5cc;
+  --accent: #1f5f8b; --ok: #1f7a4d; --warn: #a35a00; --bad: #a3262a;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171f; --panel: #1b1f2a; --ink: #e6e8ee; --muted: #9aa1b2; --line: #2d3342;
+  --accent: #6db3e0; --ok: #5fc08a; --warn: #e0a24a; --bad: #e46a6e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171f; --panel: #1b1f2a; --ink: #e6e8ee; --muted: #9aa1b2; --line: #2d3342;
+  --accent: #6db3e0; --ok: #5fc08a; --warn: #e0a24a; --bad: #e46a6e; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
+body { padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 auto 12px; max-width: 1280px; }
+h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: .01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; display: grid; gap: 12px; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.rings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .rings { grid-template-columns: minmax(0, 1fr); } }
+.ring { border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+.ring svg { width: 100%; height: auto; display: block; touch-action: manipulation; cursor: crosshair; }
+.ring svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ring figcaption { font-size: 12px; color: var(--muted); padding: 2px 4px 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+button { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.op { font-family: var(--mono); }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.entry { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 10px; }
+label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 2px; }
+input[type="text"] { font: 13px var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; }
+#in-n { width: 13ch; } #in-s { width: 6ch; } #in-k { width: 8ch; }
+.preview { font: 12px var(--mono); color: var(--muted); min-height: 1.4em; margin-top: 6px; overflow-wrap: anywhere; }
+.msg { font-size: 12px; min-height: 1.3em; margin-top: 4px; }
+.msg.bad { color: var(--bad); }
+.readers { display: grid; gap: 8px; }
+.reader { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-width: 0; }
+.reader .hd { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.reader code, .reader pre { font: 12px/1.35 var(--mono); margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.reader pre.glyph { white-space: pre; overflow-x: auto; font-size: 8px; line-height: 1.15; letter-spacing: 0; }
+.tag { font: 11px var(--mono); padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); }
+.tag.changed { color: var(--warn); border-color: var(--warn); } .tag.held { color: var(--ok); border-color: var(--ok); }
+.swatch { height: 18px; border-radius: 3px; border: 1px solid var(--line); margin-top: 4px; }
+.wide { grid-column: 1 / -1; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 12px var(--mono); }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+td.ok { color: var(--ok); } td.bad { color: var(--bad); }
+textarea { width: 100%; min-height: 70px; font: 12px var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
+pre.tests { font: 12px/1.4 var(--mono); margin: 4px 0 0; white-space: pre-wrap; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.pass { color: var(--ok); } .fail { color: var(--bad); }
+.lift { width: 100%; height: 70px; display: block; }
+@media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Phase IUI</h1>
+  <p>One finite state (n, s, k). Every reader below is a view of it; every action resolves to a named operator and appends to the trace.</p>
+</header>
+<main>
+  <section aria-label="Contact field">
+    <h2>Contact field, 548 addresses</h2>
+    <div class="rings">
+      <figure class="ring" style="margin:0"><svg id="ring-row" viewBox="-1150 -1150 2300 2300" tabindex="0" role="img" aria-label="Row-ordered ring. Click an address to relocate; arrow keys move one address."></svg><figcaption>Row order, u = 137q + s</figcaption></figure>
+      <figure class="ring" style="margin:0"><svg id="ring-crt" viewBox="-1150 -1150 2300 2300" tabindex="0" role="img" aria-label="CRT-ordered ring. Click an address to relocate; arrow keys move one address."></svg><figcaption>CRT order, A = s + 137((q - s) mod 4)</figcaption></figure>
+    </div>
+    <div class="preview" id="preview" aria-live="polite">Hover a ring to preview an address; click to relocate. Filled: current. Open: reference. Dashed: antipode (u + 274).</div>
+    <div class="controls" role="group" aria-label="Operators">
+      <button class="op" id="b-tm1" title="turn(-1): C1 inverse on the current tick">&#8630; &minus;&frac14;</button>
+      <button class="op" id="b-t1" title="turn(+1): quarter turn">&#8631; +&frac14;</button>
+      <button class="op" id="b-t2" title="turn(+2): half turn, C1&sup2; = &minus;I">half</button>
+      <button class="op" id="b-mir" title="mirror: u to &minus;u, turn to its inverse">mirror &Pi;</button>
+      <button class="op" id="b-corr" title="return: (n,s,k) to (n&minus;k, s, 0)">return</button>
+      <button class="op" id="b-end" title="endurance: n + 4, tick held, lift advances">endure E</button>
+      <button id="b-inv" title="append the inverse of the last operator">inverse</button>
+    </div>
+    <div class="entry">
+      <label for="in-n">n<input type="text" id="in-n" inputmode="numeric" autocomplete="off"></label>
+      <label for="in-s">s (0..136)<input type="text" id="in-s" inputmode="numeric" autocomplete="off"></label>
+      <label for="in-k">k<input type="text" id="in-k" inputmode="numeric" autocomplete="off"></label>
+      <button class="primary" id="b-enter">Start session at (n, s, k)</button>
+    </div>
+    <div class="controls" role="group" aria-label="Presets">
+      <button id="p1" title="SL-0011 receipt R1">GPS R1 k=+1</button>
+      <button id="p2" title="SL-0011 receipt R2">GPS R2 k=&minus;2</button>
+      <button id="p3" title="SL-0011 receipt R3">GPS R3 k=0</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <h2 style="margin-top:12px">Lift c over the trace</h2>
+    <svg class="lift" id="lift" viewBox="0 0 400 70" preserveAspectRatio="none" role="img" aria-label="Lift c against trace step"></svg>
+  </section>
+
+  <section aria-label="Readers">
+    <h2>Direct readers</h2>
+    <div class="readers" id="readers"></div>
+  </section>
+
+  <section class="wide" aria-label="Trace">
+    <h2>Trace: before, operator, after, inverse check, receipt</h2>
+    <div class="scroll"><table id="trace"><thead><tr><th>#</th><th>before (n,s,k)</th><th>operator</th><th>after</th><th>inverse / return check</th><th>receipt</th></tr></thead><tbody></tbody></table></div>
+    <div class="controls">
+      <button id="b-export">Show session receipt</button>
+      <button id="b-copy">Copy</button>
+      <button id="b-import">Replay pasted receipt</button>
+    </div>
+    <textarea id="ta" spellcheck="false" aria-label="Session receipt JSON" placeholder="Session receipt JSON appears here. Paste one and replay it."></textarea>
+  </section>
+
+  <section class="wide" aria-label="Tests">
+    <h2>Test panel</h2>
+    <div class="controls"><button id="b-test">Run browser self-test</button></div>
+    <pre class="tests" id="tests"></pre>
+    <details><summary>Retained browser/Python parity receipt (receipts/SL-0017-phase-iui-kernel/RESULTS.txt)</summary><pre class="tests" id="retained"></pre></details>
+  </section>
+</main>
+<script id="kernel">
+/*KERNEL*/
+</script>
+<script>
+"use strict";
+const K = PhaseKernel;
+const RETAINED = /*RESULTS_JSON*/;
+const RETAINED_SHA = "/*RESULTS_SHA*/";
+const TABLE_DIGEST = "/*TABLE_DIGEST*/";
+const PRESETS = { p1: [4000000n, 98, 1n], p2: [3999999n, 12, -2n], p3: [4000000n, 136, 0n] };
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let trace = K.traceNew(K.state(...PRESETS.p1));
+let prevReaders = null, hoverU = null;
+
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const T = K.table();
+const hue = (u) => (360 * u / 548).toFixed(1);
+
+/* rings */
+function buildRing(svg, posOf) {
+  svg.textContent = "";
+  el("circle", { cx: 0, cy: 0, r: 1000, fill: "none", stroke: "var(--line)", "stroke-width": 4 }, svg);
+  const dots = el("g", {}, svg);
+  for (let u = 0; u < 548; u++) { const [x, y] = T[posOf(u)]; el("circle", { cx: x, cy: -y, r: u % 137 === 0 ? 11 : 6, fill: `oklch(0.72 0.09 ${hue(u)})`, opacity: u % 137 === 0 ? 1 : 0.8 }, dots); }
+  return el("g", { id: svg.id + "-mark" }, svg);
+}
+function mark(svg, posOf, p) {
+  const g = svg.querySelector("#" + svg.id + "-mark"); g.textContent = "";
+  const at = (u) => { const [x, y] = T[posOf(u)]; return [x, -y]; };
+  const [cx, cy] = at(p.u), [rx, ry] = at(p.uRef), [ax, ay] = at((p.u + 274) % 548);
+  el("line", { x1: rx, y1: ry, x2: cx, y2: cy, stroke: "var(--ink)", "stroke-width": 5 }, g);
+  el("circle", { cx: ax, cy: ay, r: 24, fill: "none", stroke: "var(--muted)", "stroke-width": 5, "stroke-dasharray": "10 8" }, g);
+  el("circle", { cx: rx, cy: ry, r: 26, fill: "none", stroke: "var(--ink)", "stroke-width": 6 }, g);
+  el("circle", { cx: cx, cy: cy, r: 24, fill: "var(--accent)", stroke: "var(--ink)", "stroke-width": 4 }, g);
+  if (hoverU !== null) { const [hx, hy] = at(hoverU); el("circle", { cx: hx, cy: hy, r: 30, fill: "none", stroke: "var(--accent)", "stroke-width": 5 }, g); }
+}
+const posRow = (u) => u, posCrt = (u) => K.crtFromRow(u);
+const rowSvg = $("ring-row"), crtSvg = $("ring-crt");
+buildRing(rowSvg, posRow); buildRing(crtSvg, posCrt);
+
+function tickAt(evt, svg, crt) {
+  const r = svg.getBoundingClientRect(), sx = 2300 / r.width, sy = 2300 / r.height;
+  const x = (evt.clientX - r.left) * sx - 1150, y = -((evt.clientY - r.top) * sy - 1150);
+  const pos = ((Math.round(Math.atan2(y, x) / (2 * Math.PI) * 548) % 548) + 548) % 548;
+  return crt ? K.rowFromCrt(pos) : pos;
+}
+for (const [svg, crt] of [[rowSvg, false], [crtSvg, true]]) {
+  svg.addEventListener("pointermove", (e) => { hoverU = tickAt(e, svg, crt); preview(); draw(); });
+  svg.addEventListener("pointerleave", () => { hoverU = null; preview(); draw(); });
+  svg.addEventListener("click", (e) => commit("relocate", tickAt(e, svg, crt)));
+  svg.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); const u = K.parts(trace.head).u; commit("relocate", (u + (e.key === "ArrowRight" ? 1 : 547)) % 548);
+  });
+}
+function preview() {
+  const box = $("preview");
+  if (hoverU === null) { box.textContent = "Hover a ring to preview an address; click to relocate. Filled: current. Open: reference. Dashed: antipode (u + 274)."; return; }
+  const [q, s] = K.qsFromRow(hoverU);
+  box.textContent = `u=${hoverU}  q=${q}  s=${s}  A=${K.crtFromRow(hoverU)}  pi-frame=${K.piFrame(hoverU)}  antipode u=${(hoverU + 274) % 548}`;
+}
+
+/* readers */
+function readers(st) {
+  const p = K.parts(st);
+  return [
+    ["Canonical bytes", "n, s, k", K.canonicalBytes(st).trim()],
+    ["Glyph", "n, s, k", K.glyph(st).trimEnd(), "glyph"],
+    ["Algebra", "n, s, k", K.algebra(st)],
+    ["Language", "n, s, k", K.language(st)],
+    ["Row geometry", "u, u_ref", `chord u_ref=${p.uRef} to u=${p.u}`],
+    ["CRT geometry", "A, A_ref", `chord A_ref=${K.crtFromRow(p.uRef)} to A=${K.crtFromRow(p.u)}`],
+    ["Colour", "u, d", K.colour(st), "colour"],
+    ["pi-frame", "u mod 274", `u mod 274 = ${K.piFrame(p.u)}  (q mod 2, s) = (${p.q % 2}, ${st.s})   reference: ${K.piFrame(p.uRef)}`],
+  ];
+}
+function renderReaders(st) {
+  const list = readers(st), box = $("readers"); box.textContent = "";
+  list.forEach(([name, keeps, val, kind], i) => {
+    const d = document.createElement("div"); d.className = "reader";
+    const hd = document.createElement("div"); hd.className = "hd";
+    const l = document.createElement("span"); l.textContent = `${name} · keeps ${keeps}`;
+    const tag = document.createElement("span"); tag.className = "tag";
+    if (prevReaders) { const same = prevReaders[i] === val; tag.textContent = same ? "held" : "changed"; tag.classList.add(same ? "held" : "changed"); }
+    hd.append(l, tag); d.appendChild(hd);
+    const body = document.createElement(kind === "glyph" ? "pre" : "code"); if (kind === "glyph") body.className = "glyph"; body.textContent = val; d.appendChild(body);
+    if (kind === "colour") { const sw = document.createElement("div"); sw.className = "swatch"; sw.style.background = val; d.appendChild(sw); }
+    box.appendChild(d);
+  });
+  prevReaders = list.map((r) => r[2]);
+}
+
+/* trace table and lift plot */
+function renderTrace() {
+  const tb = $("trace").querySelector("tbody"); tb.textContent = "";
+  const rows = [{ i: "start", before: "", op: "enter", arg: null, after: K.stateText(trace.start), status: "", receipt: "" }, ...trace.entries];
+  for (const e of rows) {
+    const tr = document.createElement("tr");
+    const opText = e.op + (e.arg !== null && e.arg !== undefined ? "(" + e.arg + ")" : "");
+    const cells = [String(e.i), e.before, opText, e.after === null ? "none" : e.after, e.status, e.receipt ? e.receipt.slice(0, 12) : ""];
+    cells.forEach((c, j) => { const td = document.createElement("td"); td.textContent = c; if (j === 4) td.className = c.startsWith("INVERSE OK") ? "ok" : (c ? "bad" : ""); tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+}
+function renderLift() {
+  const svg = $("lift"); svg.textContent = "";
+  const states = [trace.start];
+  for (const e of trace.entries) if (e.after !== null) { const m = /^(-?\d+),(\d{3}),(-?\d+)$/.exec(e.after); states.push(K.state(BigInt(m[1]), +m[2], BigInt(m[3]))); }
+  const cs = states.map((s) => Number(K.parts(s).c - K.parts(states[0]).c)), lo = Math.min(...cs, 0), hi = Math.max(...cs, 1), W = 400, H = 70;
+  const X = (i) => 10 + (states.length > 1 ? i * (W - 20) / (states.length - 1) : 0), Y = (v) => H - 10 - (v - lo) * (H - 20) / (hi - lo);
+  el("line", { x1: 0, y1: Y(0), x2: W, y2: Y(0), stroke: "var(--line)", "stroke-width": 1 }, svg);
+  el("polyline", { points: cs.map((v, i) => `${X(i)},${Y(v)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, svg);
+  cs.forEach((v, i) => el("circle", { cx: X(i), cy: Y(v), r: i === cs.length - 1 ? 3.2 : 1.8, fill: "var(--accent)" }, svg));
+}
+
+function draw() { const p = K.parts(trace.head); mark(rowSvg, posRow, p); mark(crtSvg, posCrt, p); }
+function render() {
+  renderReaders(trace.head); renderTrace(); renderLift(); draw(); preview();
+  const st = trace.head; $("in-n").value = String(st.n); $("in-s").value = String(st.s); $("in-k").value = String(st.k);
+}
+function say(text, bad) { const m = $("msg"); m.textContent = text; m.className = "msg" + (bad ? " bad" : ""); }
+function commit(op, arg) {
+  trace = K.traceStep(trace, op, arg);
+  const last = trace.entries[trace.entries.length - 1];
+  say(last.status.startsWith("REJECTED") ? last.status : `${op}: ${last.before} to ${last.after}  (${last.status})`, !last.status.startsWith("INVERSE OK"));
+  render();
+}
+function start(n, s, k) { trace = K.traceNew(K.state(n, s, k)); prevReaders = null; say(`Session started at ${K.stateText(trace.head)}.`); render(); }
+
+$("b-tm1").onclick = () => commit("turn", -1n); $("b-t1").onclick = () => commit("turn", 1n); $("b-t2").onclick = () => commit("turn", 2n);
+$("b-mir").onclick = () => commit("mirror"); $("b-corr").onclick = () => commit("corr"); $("b-end").onclick = () => commit("endure", 1n);
+$("b-inv").onclick = () => {
+  const last = [...trace.entries].reverse().find((e) => e.after !== null);
+  if (!last) { say("Nothing to invert yet.", true); return; }
+  const m = /^(-?\d+),(\d{3}),(-?\d+)$/.exec(last.before), before = K.state(BigInt(m[1]), +m[2], BigInt(m[3]));
+  const arg = last.arg === null ? undefined : (last.op === "relocate" ? parseInt(last.arg, 10) : BigInt(last.arg));
+  const inv = K.OPS[last.op].inverse(before, arg);
+  commit(inv.op, inv.arg === null ? undefined : inv.arg);
+};
+$("b-enter").onclick = () => {
+  const n = $("in-n").value.trim(), s = $("in-s").value.trim(), k = $("in-k").value.trim();
+  const INT = /^(0|-?[1-9][0-9]*)$/;
+  if (!INT.test(n) || !INT.test(k) || !/^(0|[1-9][0-9]{0,2})$/.test(s)) { say("Enter n and k as plain integers and s as 0 to 136, with no leading zeros.", true); return; }
+  try { start(BigInt(n), parseInt(s, 10), BigInt(k)); } catch (e) { say(e.message + ". Use s from 0 to 136.", true); }
+};
+for (const id of ["p1", "p2", "p3"]) $(id).onclick = () => start(...PRESETS[id]);
+$("b-export").onclick = () => { $("ta").value = K.traceExport(trace); say("Session receipt written below."); };
+$("b-copy").onclick = async () => { const t = $("ta").value || K.traceExport(trace); $("ta").value = t; try { await navigator.clipboard.writeText(t); say("Copied."); } catch (e) { $("ta").select(); say("Copy was refused here; the text is selected, copy it by hand.", true); } };
+$("b-import").onclick = () => { try { trace = K.traceImport($("ta").value); prevReaders = null; say(`Replayed ${trace.entries.length} entries; head ${K.stateText(trace.head)}; digest verified.`); render(); } catch (e) { say("Receipt rejected: " + e.message, true); } };
+
+/* tests */
+function selfTest() {
+  const lines = []; let ok = true;
+  const add = (label, cond, extra) => { ok = ok && cond; lines.push(`<span class="${cond ? "pass" : "fail"}">${cond ? "PASS" : "FAIL"}</span> ${label}${extra ? " " + extra : ""}`); };
+  const digest = K.sha256(T.map((p) => p[0] + ":" + p[1]).join(","));
+  add("coordinate table digest equals the Python table digest", digest === TABLE_DIGEST, digest.slice(0, 16) + "…");
+  add("retained parity receipt digest", K.sha256(RETAINED) === RETAINED_SHA, RETAINED_SHA.slice(0, 16) + "…");
+  let n = 0, bad = 0;
+  for (const c of [-1n, 0n, 5n]) for (let q = 0n; q < 4n; q++) for (let s = 0; s < 137; s++) for (let k = -4n; k <= 4n; k++) {
+    const st = K.state(4n * c + q, s, k), p = K.parts(st); n++;
+    const good =
+      K.eq(K.decodeBytes(K.canonicalBytes(st)), st) && K.eq(K.decodeGlyph(K.glyph(st)), st) && K.eq(K.decodeAlgebra(K.algebra(st)), st) && K.eq(K.decodeLanguage(K.language(st)), st) &&
+      K.decodeGeometry(K.geometry(st)).join() === [p.u, p.uRef].join() && K.decodeGeometryCrt(K.geometryCrt(st)).join() === [p.u, p.uRef].join() && K.decodeColour(K.colour(st)).join() === [p.u, p.d].join() &&
+      K.eq(K.mirror(K.mirror(st)), st) && K.eq(K.mirror(K.turn(K.mirror(st), 1n)), K.turn(st, -1n)) && K.eq(K.corr(st), K.turn(st, -st.k)) && K.eq(K.corr(K.corr(st)), K.corr(st)) &&
+      K.parts(K.endure(st, 1n)).u === p.u && K.rowFromCrt(K.crtFromRow(p.u)) === p.u;
+    if (!good) bad++;
+  }
+  add("readers, inverses and operator relations", bad === 0, `${n} states, ${bad} failures`);
+  let tr = K.traceNew(K.state(4000000n, 98, 1n)); for (const [o, a] of [["corr"], ["mirror"], ["turn", 1n], ["endure", 2n], ["relocate", 300]]) tr = K.traceStep(tr, o, a);
+  add("trace export replays to its head", K.stateText(K.traceImport(K.traceExport(tr)).head) === K.stateText(tr.head));
+  add("tampered receipt is rejected", (() => { try { K.traceImport(K.traceExport(tr).replace('"op":"corr"', '"op":"mirror"')); return false; } catch (e) { return true; } })());
+  $("tests").innerHTML = lines.join("\n") + `\n<span class="${ok ? "pass" : "fail"}">${ok ? "RESULT PASS" : "RESULT FAIL"}</span>`;
+}
+$("b-test").onclick = selfTest;
+$("retained").textContent = RETAINED;
+render(); selfTest();
+</script>
+</body>
+</html>

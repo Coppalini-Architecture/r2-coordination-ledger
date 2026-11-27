@@ -1,0 +1,16 @@
+PASS no script errors at load
+PASS self-test auto-run PASS
+PASS 548 ring dots per ring
+PASS readers rendered (8)
+PASS start entry only (trace rows=1)
+PASS 7 actions -> 8 rows
+PASS all statuses INVERSE OK
+PASS export nonempty
+PASS preset R2 shows 3999999,012,-2
+PASS return gives k=0
+PASS replay verified
+PASS s=137 rejected with message
+PASS leading zero rejected
+PASS tampered receipt rejected
+PASS no script errors at end
+RESULT PASS
