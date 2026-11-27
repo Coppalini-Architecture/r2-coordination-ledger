@@ -1,0 +1,1 @@
+I, operator AVC, declare: in the R² Coordination Ledger, SL-NNNN means exactly four ASCII digits [0-9]; in RETURN-SILENCE-001, Au → Golden Silence names \(\Phi(\pi)\) as the zero-residual return with \(\pi\)-frame readout \(u \bmod 274\).
