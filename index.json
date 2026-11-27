@@ -156,6 +156,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "PHASE-CARRIER-CRT-ADAPTER: row-major tick and CRT address as one named permutation"
+    },
+    {
+      "id": "SL-0013",
+      "path": "ledger/SL-0013-turn-representation.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "PROPOSAL",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@7b82bf7ef89faa3637311dd84d1c6ead293a0959",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "TURN-REPRESENTATION-001: the matrix turn C1 as the finite address shift"
     }
   ]
 }
