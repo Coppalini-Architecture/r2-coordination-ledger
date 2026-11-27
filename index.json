@@ -65,6 +65,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "Implementation receipt for SL-0003 rulings 1, 2, 3 and 5 at the public carrier"
+    },
+    {
+      "id": "SL-0006",
+      "path": "ledger/SL-0006-ascii-digit-ruling.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "QUESTION",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@cb52445998991aa23e76fc32818e3641e8a02918",
+      "claim": "open",
+      "state": "OPEN",
+      "needs_user": "yes",
+      "subject": "Ruling needed: does NNNN in SL-NNNN mean ASCII digits only"
     }
   ]
 }

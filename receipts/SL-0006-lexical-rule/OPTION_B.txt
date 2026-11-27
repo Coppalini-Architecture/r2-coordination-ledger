@@ -1,0 +1,15 @@
+SL-0006 option B at cb52445998991aa23e76fc32818e3641e8a02918
+
+rewrite: FILENAME = re.compile(r"^SL-([0-9]{4})-
+rewrite: DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+rewrite: re.fullmatch(r"SL-([0-9]{4})", corrects)
+tree: c8c1beb6d2e3af75e83796a56ce0a8413c38a046
+
+verifier exit 0: LEDGER PASS 5 records | INDEX PASS | MANIFEST PASS | HISTORY PASS
+suite exit 0: TEST PASS 15/15
+matrix exit 0: SUMMARY inputs=28 diff=0
+probe p01:
+  input: `Corrects: SL-٠٠٠١`
+  exit: 1
+  out: 
+  err: LEDGER FAIL ledger/SL-0006-x.md: Corrects requires SL-NNNN
