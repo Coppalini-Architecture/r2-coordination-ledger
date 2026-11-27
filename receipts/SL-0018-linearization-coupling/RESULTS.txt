@@ -1,0 +1,35 @@
+SL-0018 linearisation and coupling check
+
+[linearising coordinate and gauge, 200568 states incl. lifts of magnitude 10^20]
+PASS u = X mod 548 = 137(n mod 4) + s
+PASS turn(j): X + 137j, I0 held
+PASS mirror: X to -X, I0 to -I0 (the carry-borrow is the negation)
+PASS corr: X to I0, I0 held, k to 0 (I0 is the integer lift of the reference coordinate)
+PASS endure(m): X + 548m, u held, I0 + 548m
+PASS relocate(u'): I0 shifts by u' - u, c and k held 200568 states
+
+[ring facts]
+PASS e1 = 137 and e2 = 412 are orthogonal idempotents mod 548
+PASS mirror fixes exactly u = 0 and u = 274 on Z/548
+PASS 137 = 1 mod 4, so X mod 4 = (q + s) mod 4 for the row tick
+PASS CRT address A = s + 137((q - s) mod 4) has A mod 4 = q, not (q + s) mod 4
+PASS the two Z/4 channels differ on 408 of 548 addresses (q + s) mod 4 = q exactly when s = 0 mod 4
+
+[coupling with the 2520-tick rail, exhaustive over 548 x 2520 pairs]
+PASS gcd(548, 2520) = 4 and lcm = 345240
+PASS inverses used by the joint formula: 630^-1 = 132 mod 137, 137^-1 = 23 mod 630
+PASS joint address reproduces (u1, m2) for every phase-locked pair 345240 addresses, 345240 expected
+PASS phase-locked pairs are in bijection with Z/345240
+PASS pairs with u1 != m2 mod 4 carry no address (548 x 2520 / 4 locked pairs only)
+PASS turn(1) steps +137 on the 2520 rail: period 2520
+PASS endure(1) steps +548 on the 2520 rail: period 630
+PASS a 2520 lift steps +328 on the 548 ring: period 137
+PASS mirror fixes exactly X = 0 and X = 172620 on Z/345240, both with u1 = 0
+PASS u = 274 is no longer fixed once the rail is attached (274 = 2 mod 4, fixed m2 are 0 and 1260)
+
+[statements that hold for every input, so a run of them cannot fail]
+PASS pairwise differences of any 8 integer potentials have zero curl (21 cycle checks, 2000 arbitrary draws)
+PASS X mod 548 and X mod 2520 agree mod 4 for any integer X (the phase lock is held by construction)
+PASS hue H = 360 u/548 and rail angle 360 m/2520 do NOT agree mod 90 degrees on locked pairs 345236 of 345240 locked pairs disagree, e.g. (0, 4)
+
+RESULT PASS
