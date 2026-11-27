@@ -1,0 +1,276 @@
+PHASE-CARRIER-001 check
+
+# exact identities (integer matrices; H = G/sqrt5 enters only through G.G = 5I)
+C1^2 = -I: ok
+C1^4 = I: ok
+Pi C1 Pi = C1^-1: ok
+Q^2 = Q + I: ok
+G = [C1,Q] = [[-2,1],[1,2]]: ok
+G^2 = 5 I (so H = G/sqrt5 has H^2 = I): ok
+Q^2 * (Q^2)^-1 = I and det Q^2 = 1: ok
+G Q^2 G = 5 (Q^2)^-1, i.e. H Q^2 H = (Q^2)^-1: ok
+G C1 G = 5 C1^-1, i.e. H C1 H = C1^-1: ok
+G Q G = -5 Q^-1, i.e. H Q H = -Q^-1 (not Q^-1): ok
+n=-9: c=-3 p=3 4c+p=-9: ok
+n=-5: c=-2 p=3 4c+p=-5: ok
+n=-4: c=-1 p=0 4c+p=-4: ok
+n=-1: c=-1 p=3 4c+p=-1: ok
+n=0: c=0 p=0 4c+p=0: ok
+n=3: c=0 p=3 4c+p=3: ok
+n=4: c=1 p=0 4c+p=4: ok
+n=7: c=1 p=3 4c+p=7: ok
+
+# coordinate table (integer, radius 1000, Decimal series, round half even)
+entries: 548: ok
+sha256: e2037fe1c7bbe5bafdd42fa425d582b2fda5e790c88bac3e4bc670614b6b4856
+axis points exact: ok
+quarter-turn symmetry (x,y) -> (-y,x) at +137 ticks, all 548: ok
+mirror symmetry (x,y) -> (x,-y) at -t, all 548: ok
+points distinct: ok
+points on radius within 1 unit: ok
+
+# fixtures
+== F01 n=0 a=0 k=0
+derived: c=0 p=0 t=0 d=0 n_ref=0 c_ref=0 p_ref=0 t_ref=0
+bytes: R2-PHASE-CARRIER/001 n=0 a=000 k=0 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  @........................................................................................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  c=0 c_ref=0
+algebra: n=0 c=0 p=0 a=000 t=0 k=0 C1^k=[[1,0],[0,1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="1000" y1="0" x2="1000" y2="0" stroke="black"/>
+  <circle cx="1000" cy="0" r="12" fill="none" stroke="black"/>
+  <circle cx="1000" cy="0" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.900 0.000 0.000)
+language: carry 0 quarter north address 000 turn 0.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F02 n=1 a=71 k=1
+derived: c=0 p=1 t=208 d=1 n_ref=0 c_ref=0 p_ref=0 t_ref=71
+bytes: R2-PHASE-CARRIER/001 n=1 a=071 k=1 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  .......................................................................o.................................................................
+  .......................................................................#.................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  c=0 c_ref=0
+algebra: n=1 c=0 p=1 a=071 t=208 k=1 C1^k=[[0,-1],[1,0]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="687" y1="-727" x2="-727" y2="-687" stroke="black"/>
+  <circle cx="687" cy="-727" r="12" fill="none" stroke="black"/>
+  <circle cx="-727" cy="-687" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.750 0.040 136.642)
+language: carry 0 quarter east address 071 turn 1.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F03 n=-1 a=136 k=-1
+derived: c=-1 p=3 t=547 d=1 n_ref=0 c_ref=0 p_ref=0 t_ref=136
+bytes: R2-PHASE-CARRIER/001 n=-1 a=136 k=-1 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  ........................................................................................................................................o
+  .........................................................................................................................................
+  .........................................................................................................................................
+  ........................................................................................................................................#
+  c=-1 c_ref=0
+algebra: n=-1 c=-1 p=3 a=136 t=547 k=-1 C1^k=[[0,1],[-1,0]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="11" y1="-1000" x2="1000" y2="11" stroke="black"/>
+  <circle cx="11" cy="-1000" r="12" fill="none" stroke="black"/>
+  <circle cx="1000" cy="11" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.750 0.040 359.343)
+language: carry minus 1 quarter west address 136 turn minus 1.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F04 n=2 a=0 k=2
+derived: c=0 p=2 t=274 d=2 n_ref=0 c_ref=0 p_ref=0 t_ref=0
+bytes: R2-PHASE-CARRIER/001 n=2 a=000 k=2 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  o........................................................................................................................................
+  .........................................................................................................................................
+  #........................................................................................................................................
+  .........................................................................................................................................
+  c=0 c_ref=0
+algebra: n=2 c=0 p=2 a=000 t=274 k=2 C1^k=[[-1,0],[0,-1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="1000" y1="0" x2="-1000" y2="0" stroke="black"/>
+  <circle cx="1000" cy="0" r="12" fill="none" stroke="black"/>
+  <circle cx="-1000" cy="0" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.600 0.080 180.000)
+language: carry 0 quarter south address 000 turn 2.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F05 n=6 a=0 k=2
+derived: c=1 p=2 t=274 d=2 n_ref=4 c_ref=1 p_ref=0 t_ref=0
+bytes: R2-PHASE-CARRIER/001 n=6 a=000 k=2 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  o........................................................................................................................................
+  .........................................................................................................................................
+  #........................................................................................................................................
+  .........................................................................................................................................
+  c=1 c_ref=1
+algebra: n=6 c=1 p=2 a=000 t=274 k=2 C1^k=[[-1,0],[0,-1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="1000" y1="0" x2="-1000" y2="0" stroke="black"/>
+  <circle cx="1000" cy="0" r="12" fill="none" stroke="black"/>
+  <circle cx="-1000" cy="0" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.600 0.080 180.000)
+language: carry 1 quarter south address 000 turn 2.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F06 n=-2 a=0 k=2
+derived: c=-1 p=2 t=274 d=2 n_ref=-4 c_ref=-1 p_ref=0 t_ref=0
+bytes: R2-PHASE-CARRIER/001 n=-2 a=000 k=2 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  o........................................................................................................................................
+  .........................................................................................................................................
+  #........................................................................................................................................
+  .........................................................................................................................................
+  c=-1 c_ref=-1
+algebra: n=-2 c=-1 p=2 a=000 t=274 k=2 C1^k=[[-1,0],[0,-1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="1000" y1="0" x2="-1000" y2="0" stroke="black"/>
+  <circle cx="1000" cy="0" r="12" fill="none" stroke="black"/>
+  <circle cx="-1000" cy="0" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.600 0.080 180.000)
+language: carry minus 1 quarter south address 000 turn 2.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F07 n=4003 a=136 k=3
+derived: c=1000 p=3 t=547 d=1 n_ref=4000 c_ref=1000 p_ref=0 t_ref=136
+bytes: R2-PHASE-CARRIER/001 n=4003 a=136 k=3 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  ........................................................................................................................................o
+  .........................................................................................................................................
+  .........................................................................................................................................
+  ........................................................................................................................................#
+  c=1000 c_ref=1000
+algebra: n=4003 c=1000 p=3 a=136 t=547 k=3 C1^k=[[0,1],[-1,0]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="11" y1="-1000" x2="1000" y2="11" stroke="black"/>
+  <circle cx="11" cy="-1000" r="12" fill="none" stroke="black"/>
+  <circle cx="1000" cy="11" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.750 0.040 359.343)
+language: carry 1000 quarter west address 136 turn 3.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F08 n=4 a=68 k=4
+derived: c=1 p=0 t=68 d=0 n_ref=0 c_ref=0 p_ref=0 t_ref=68
+bytes: R2-PHASE-CARRIER/001 n=4 a=068 k=4 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  ....................................................................@....................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  c=1 c_ref=0
+algebra: n=4 c=1 p=0 a=068 t=68 k=4 C1^k=[[1,0],[0,1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="711" y1="-703" x2="711" y2="-703" stroke="black"/>
+  <circle cx="711" cy="-703" r="12" fill="none" stroke="black"/>
+  <circle cx="711" cy="-703" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.900 0.000 44.672)
+language: carry 1 quarter north address 068 turn 4.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F09 n=-5 a=1 k=-3
+derived: c=-2 p=3 t=412 d=1 n_ref=-2 c_ref=-1 p_ref=2 t_ref=275
+bytes: R2-PHASE-CARRIER/001 n=-5 a=001 k=-3 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  .........................................................................................................................................
+  .........................................................................................................................................
+  .o.......................................................................................................................................
+  .#.......................................................................................................................................
+  c=-2 c_ref=-1
+algebra: n=-5 c=-2 p=3 a=001 t=412 k=-3 C1^k=[[0,-1],[1,0]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="-1000" y1="11" x2="11" y2="1000" stroke="black"/>
+  <circle cx="-1000" cy="11" r="12" fill="none" stroke="black"/>
+  <circle cx="11" cy="1000" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.750 0.040 270.657)
+language: carry minus 2 quarter west address 001 turn minus 3.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+== F10 n=3 a=136 k=0
+derived: c=0 p=3 t=547 d=0 n_ref=3 c_ref=0 p_ref=3 t_ref=547
+bytes: R2-PHASE-CARRIER/001 n=3 a=136 k=0 palette=1 lexicon=1
+glyph:
+  R2-GLYPH/1
+  .........................................................................................................................................
+  .........................................................................................................................................
+  .........................................................................................................................................
+  ........................................................................................................................................@
+  c=0 c_ref=0
+algebra: n=3 c=0 p=3 a=136 t=547 k=0 C1^k=[[1,0],[0,1]]
+geometry:
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -1100 2200 2200" data-schema="R2-PHASE-CARRIER/001">
+  <circle cx="0" cy="0" r="1000" fill="none" stroke="black"/>
+  <line x1="1000" y1="11" x2="1000" y2="11" stroke="black"/>
+  <circle cx="1000" cy="11" r="12" fill="none" stroke="black"/>
+  <circle cx="1000" cy="11" r="12" fill="black"/>
+  </svg>
+colour: oklch(0.900 0.000 359.343)
+language: carry 0 quarter west address 136 turn 0.
+round trips: deterministic=ok ascii=ok bytes=ok glyph=ok algebra=ok language=ok geometry=ok colour=ok
+
+# retained lift: F04, F05, F06 share p=2, a=0, k=2 and differ only in c
+lifts c: [0, 1, -1]; shared tick t: [274]
+geometry: 1 distinct payload(s) over 3 states: ok
+colour: 1 distinct payload(s) over 3 states: ok
+glyph: 3 distinct payload(s) over 3 states: ok
+algebra: 3 distinct payload(s) over 3 states: ok
+language: 3 distinct payload(s) over 3 states: ok
+bytes: 3 distinct payload(s) over 3 states: ok
+
+# typed rejections (each must raise ValueError)
+bytes: plus sign: ok
+bytes: leading zero: ok
+bytes: address 137: ok
+bytes: palette 2: ok
+bytes: Arabic-Indic lift digit: ok
+language: minus zero: ok
+language: unknown quarter: ok
+language: two cells: ok
+algebra: matrix mismatch: ok
+algebra: t mismatch: ok
+colour: off-grid chroma: ok
+geometry: point off table: ok
+
+RESULT PASS

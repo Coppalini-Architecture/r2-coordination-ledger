@@ -117,6 +117,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "Independent replay of the ASCII-token implementation at the public carrier"
+    },
+    {
+      "id": "SL-0010",
+      "path": "ledger/SL-0010-phase-carrier-001.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "PROPOSAL",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@7b82bf7ef89faa3637311dd84d1c6ead293a0959",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "PHASE-CARRIER-001: one canonical state, five direct readers"
     }
   ]
 }
