@@ -152,15 +152,16 @@ def test_append_workflow() -> int:
     holder, work, _ = prepared()
     try:
         source = work / "ledger/SL-0002-ledger-verifier-repair.md"
-        target = work / "ledger/SL-0003-append-control.md"
-        target.write_text(source.read_text(encoding="utf-8").replace("ID: SL-0002", "ID: SL-0003", 1), encoding="utf-8")
+        serial = len(list((work / "ledger").glob("SL-*.md"))) + 1
+        target = work / f"ledger/SL-{serial:04d}-append-control.md"
+        target.write_text(source.read_text(encoding="utf-8").replace("ID: SL-0002", f"ID: SL-{serial:04d}", 1), encoding="utf-8")
         run(work, "git", "add", target.relative_to(work).as_posix())
         run(work, PYTHON, "tools/verify_ledger.py", "--write-index")
         run(work, PYTHON, "tools/write_manifest.py")
         run(work, "git", "add", "index.json", "MANIFEST.sha256")
         run(work, PYTHON, "tools/verify_ledger.py")
         manifest = (work / "MANIFEST.sha256").read_text(encoding="utf-8")
-        expect("  ledger/SL-0003-append-control.md\n" in manifest, "staged append missing from manifest")
+        expect(f"  {target.relative_to(work).as_posix()}\n" in manifest, "staged append missing from manifest")
     finally:
         holder.cleanup()
     return 1
