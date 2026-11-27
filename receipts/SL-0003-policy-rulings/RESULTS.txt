@@ -1,0 +1,166 @@
+SL-0003 replay at cfe51f428b18e406e60eaf679234b2a2c3ca7b7e
+
+== o01_shallow_carrier_after_edit
+input: SL-0001 body edited and committed; verifier run in a depth-1 clone
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY UNVERIFIED (shallow carrier)
+
+== o02_corrects_malformed
+input: valid record SL-0003 with `Corrects: banana`
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o03_corrects_nonexistent
+input: valid record with `Corrects: SL-9999`
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o04_corrects_self
+input: valid record with `Corrects: SL-0003` (its own ID)
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o05_corrects_valid_control
+input: valid record with `Corrects: SL-0001`
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o06_crlf_record
+input: valid record with CRLF line endings
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o07_directory_in_ledger
+input: empty directory `ledger/SL-0003-d.md` (untracked by Git, present on disk)
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o08_record_in_subdirectory
+input: valid record at `ledger/old/SL-0003-x.md`
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o09_symlink_record
+input: `ledger/SL-0003-x.md` is a symlink to `archive/SL-0003-x.md`
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: symlink carrier unsupported: ledger/SL-0003-x.md
+
+== o10_date_arabic_indic_digits
+input: valid record with `Date: ٢٠٢٦-١١-٢٧`
+exit: 1
+err: LEDGER FAIL ledger/SL-0003-x.md: Date is not a valid calendar date
+
+== o11_whitespace_only_subject
+input: valid record with `Subject:` one space
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o12_base_commit_url
+input: valid record with `Base` as a GitHub commit URL
+exit: 1
+err: LEDGER FAIL ledger/SL-0003-x.md: Base requires owner/repository@40-hex
+
+== o13_base_uppercase_hex
+input: valid record with `Base` hex in upper case
+exit: 1
+err: LEDGER FAIL ledger/SL-0003-x.md: Base requires owner/repository@40-hex
+
+== o14_nul_in_value
+input: valid record with a NUL byte inside `Subject`
+exit: 0
+out: LEDGER PASS 3 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== o15_line_separator_in_value
+input: valid record with U+2028 inside `Subject`
+exit: 1
+err: LEDGER FAIL ledger/SL-0003-x.md:11: malformed field
+
+== o16_lone_cr_in_value
+input: valid record with a lone CR inside `Subject`
+exit: 1
+err: LEDGER FAIL ledger/SL-0003-x.md:11: malformed field
+
+== e01_shallow_native_clone
+input: the carrier tree in a two-commit repository, verifier run in a depth-1 clone
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY UNVERIFIED (shallow carrier)
+
+== e02_index_no_terminal_newline
+input: `index.json` without its final LF; manifest regenerated
+exit: 1
+err: LEDGER FAIL index.json: differs from the generated ledger index
+
+== e03_index_crlf_line_endings
+input: `index.json` with CRLF line endings; manifest regenerated
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== e04_index_compact_equal_value
+input: `index.json` as compact JSON of the same value, one LF; manifest regenerated
+exit: 1
+err: LEDGER FAIL index.json: differs from the generated ledger index
+
+== e05_untracked_file_in_worktree
+input: committed carrier plus untracked `x/untracked.txt`
+exit: 0
+out: LEDGER PASS 2 records
+out: INDEX PASS
+out: MANIFEST PASS
+out: HISTORY PASS
+
+== e06_tracked_file_missing_in_worktree
+input: committed carrier with tracked `README.md` deleted from the worktree
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: carrier missing or non-regular: README.md
+
+== e07_tracked_symlink_carrier
+input: tracked `x/link.txt` symlink to `x/real.txt`
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: symlink carrier unsupported: x/link.txt
+
+== e08_tracked_non_utf8_name
+input: tracked file named `x/` plus byte 0xFF plus `.txt`
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: carrier inspection failed: tracked pathname is not UTF-8: 'utf-8' codec can't decode byte 0xff in position 2: invalid start byte
+
+== e09_tracked_newline_in_name
+input: tracked file named `x/a` LF `b.txt`
+exit: 1
+err: LEDGER FAIL MANIFEST.sha256: malformed row
+

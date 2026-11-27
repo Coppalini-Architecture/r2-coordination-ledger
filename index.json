@@ -26,6 +26,19 @@
       "state": "OPEN",
       "needs_user": "yes",
       "subject": "Repair public-ledger verifier integrity boundaries"
+    },
+    {
+      "id": "SL-0003",
+      "path": "ledger/SL-0003-policy-rulings.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "DECISION",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@cfe51f428b18e406e60eaf679234b2a2c3ca7b7e",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "Adopt five admission rulings for the ledger verifier"
     }
   ]
 }
