@@ -247,6 +247,19 @@
       "state": "OPEN",
       "needs_user": "no",
       "subject": "EDGE-LEDGER-001: a stored 28-edge table over eight fibers, a paired Moonlight lift, and the separate colour calibration C2 v0"
+    },
+    {
+      "id": "SL-0020",
+      "path": "ledger/SL-0020-five-axis-routing.md",
+      "date": "2026-11-27",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@5271381ad34893efd73b9dc8d44f67fb8bcf8acf",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "FIVE-AXIS-001: the five-axis CRT reader of X mod 345240, the balanced paired-X routing policy, and the typing of m2 as the R2 completion-ledger reader"
     }
   ]
 }

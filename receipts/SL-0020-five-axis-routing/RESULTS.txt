@@ -1,0 +1,41 @@
+SL-0020 five-axis addressing and routing check
+
+[the five-axis reader]
+PASS 345240 = 8 x 137 x 9 x 5 x 7, pairwise coprime
+PASS 2520 = 8 x 9 x 5 x 7 and 548 = 4 x 137, so m2 reads (o8, h9, h5, h7) and u reads (r4, s)
+PASS X mod 345240 maps onto the five coordinates one-to-one 345240 distinct tuples
+PASS idempotents E_o8 = 129465, E_s = 83160, E_h9 = 548(350), E_h5 = 548(252), E_h7 = 548(270) {'o8': 129465, 's': 83160, 'h9': 191800, 'h5': 138096, 'h7': 147960}
+PASS each E is 1 on its own axis and 0 on the other four
+PASS the five idempotents are orthogonal, square to themselves and sum to 1 mod 345240
+PASS X is rebuilt from its five coordinates by sum of x_a E_a, for all 345240 values
+PASS the s axis is the iris sector: X mod 137 = s for every (n, s)
+
+[pure-lift axes hold the visible 548-address]
+PASS E_h9, E_h5, E_h7 are multiples of 548 (lift 350, 252, 270)
+PASS shift by t E_h leaves u = X mod 548 fixed for every start and t in -3..3
+PASS E_o8 and E_s are not multiples of 548 (they move u): u shifts by +137 and -137 mod 548
+
+[wrap of the o8 and s axes, exhaustive over the 548 starting addresses]
+PASS shift_X(E_o8) changes the lift by [236, 237] depending on visible wrap observed [236, 237]
+PASS shift_X(E_s) changes the lift by [151, 152] depending on visible wrap observed [151, 152]
+PASS shift_X(E_o8) gives the same visible u as turn(1) but holds k and moves I0, where turn(1) raises k and holds I0
+PASS shift_X(E_s) moves u by -137 mod 548 (the inverse quarter step) with k held
+
+[mirror on the shared channel]
+PASS mirror sends r4 = X mod 4 to -r4: 0 and 2 hold, 1 and 3 swap
+PASS X mod 8, mod 9, mod 5, mod 7 each go to the negative residue
+PASS the SL-0017 mirror on (n, s, k) sends X to -X and r4 to -r4 for every s
+
+[balanced paired-X routing on the stored edge ledger, k not held at zero]
+PASS stored edges equal live edges after every step 3000 steps, 488 mirrors
+PASS sum of I0 equals (-1)^mirrors times its start value after every step: balanced routing holds S
+PASS all eight I0 rebuild from the stored sum and root edges every step
+PASS stored table has zero curl every step
+PASS all five axes, turn, corr, mirror and route were exercised with k nonzero
+
+[one-sided drift and the derived curl check]
+PASS an unbalanced one-node shift moves the sum by exactly the shift
+PASS a curl check that rebuilds edges from live I0 still passes after the drift (it is an identity)
+PASS route(1, 6, h7, 3) holds S while shift_single moved it above
+
+RESULT PASS
