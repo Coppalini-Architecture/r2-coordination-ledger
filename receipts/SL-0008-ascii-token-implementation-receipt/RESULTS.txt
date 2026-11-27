@@ -1,0 +1,9 @@
+SL-0008 replay
+suite: TEST PASS 28/28
+ledger: LEDGER PASS 8 records
+ledger: INDEX PASS
+ledger: MANIFEST PASS
+ledger: HISTORY PASS
+p01: exit 1
+p01: LEDGER FAIL ledger/SL-0001-bootstrap.md: Corrects requires SL-NNNN
+RESULT PASS

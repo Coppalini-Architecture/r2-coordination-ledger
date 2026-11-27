@@ -91,6 +91,19 @@
       "state": "CLOSED",
       "needs_user": "no",
       "subject": "Adopt ASCII lexical form for ledger number tokens"
+    },
+    {
+      "id": "SL-0008",
+      "path": "ledger/SL-0008-ascii-token-implementation-receipt.md",
+      "date": "2026-11-27",
+      "from": "Codex",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@cb52445998991aa23e76fc32818e3641e8a02918",
+      "claim": "construction",
+      "state": "CLOSED",
+      "needs_user": "no",
+      "subject": "ASCII ledger-token implementation and regression receipt"
     }
   ]
 }
