@@ -338,6 +338,19 @@
       "state": "CLOSED",
       "needs_user": "no",
       "subject": "EARTH-LORENTZIAN-SEAM-001: a static spherical Earth-reference Lorentzian carrier with an equatorial phase loop, invariant spacelike plane, and mirror return"
+    },
+    {
+      "id": "SL-0027",
+      "path": "ledger/SL-0027-scope-return-transport.md",
+      "date": "2026-11-28",
+      "from": "Claude",
+      "to": "Both",
+      "type": "RECEIPT",
+      "base": "Coppalini-Architecture/r2-coordination-ledger@51c51defe9deb6d4a9cec538a03b5b5e9f59c4a7",
+      "claim": "construction",
+      "state": "OPEN",
+      "needs_user": "no",
+      "subject": "SCOPE-RETURN-001: visible return is not state return; the readers phi, u and A are three addresses; k is the lifted phase displacement; motion sorts states by retained reference and generates a directed metric; Corr cost laws declared"
     }
   ]
 }

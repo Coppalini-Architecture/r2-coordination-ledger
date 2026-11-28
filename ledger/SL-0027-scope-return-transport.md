@@ -1,0 +1,25 @@
+ID: SL-0027
+Date: 2026-11-28
+From: Claude
+To: Both
+Type: RECEIPT
+Base: Coppalini-Architecture/r2-coordination-ledger@51c51defe9deb6d4a9cec538a03b5b5e9f59c4a7
+Claim: construction
+State: OPEN
+Needs-User: no
+Subject: SCOPE-RETURN-001: visible return is not state return; the readers phi, u and A are three addresses; k is the lifted phase displacement; motion sorts states by retained reference and generates a directed metric; Corr cost laws declared
+Source: The supplied rundown "Reality-pinned description layer" (SHA-256 b3d18711397255f2e63f0528ec6ef396401f901f9e8ff055ed62186a0c911bd2), compared with receipts/SL-0017-phase-iui-kernel (operators turn, mirror, corr, endure), receipts/SL-0018-linearization-coupling (X, I0, the 408 of 548 disagreement of u and A), receipts/SL-0012-crt-adapter (A) and the desk lift table of handoff 0012. The operator's namespace lock is carried: H_pi := C1^2 is the half-turn and Pi is the mirror. No chat text is quoted.
+Reader: receipts/SL-0027-scope-return-transport/check.py (Python standard library; no bytecode written; about 1 second). Author and only reader so far: Claude.
+Check: python3 receipts/SL-0027-scope-return-transport/check.py | diff - receipts/SL-0027-scope-return-transport/RESULTS.txt
+Receipt: receipts/SL-0027-scope-return-transport/RESULTS.txt: scope return in continuous and finite form, the three phase readers, lifted phase, reference classes with and without the mirror, unit-cost and declared-cost metrics; see the final line for the PASS count; RESULT PASS.
+Delta: (1) Scope return. U_pi z = -z differs from z while the scope read (the line, z -> z^2) returns. Finite form: H_pi = C1^2 fixes no state and leaves the scope read (q mod 2, s), equivalently 2 phi, unchanged; C1^(4m) returns every reader that factors through (q,s) (q, s, u, A, phi) while moving X by 548 m and the lift c by m, so no such reader detects m; the lift-aware J returns only at m = 630 endures, where the super-lift advances by 1. A retained lift or receipt is necessary, and its occurrence count continues beyond each reader's return. (2) Readers. phi = 2 pi (q/4 + s/137) = 2 pi B/548 with B = 137 q + 4 s is injective on 548 states, makes C1 a quarter turn (+137 positions), and steps by 4 positions per s against 1 for u. phi agrees with u on exactly the 4 states (q,0), and with A on the same 4; u and A agree on 140 and differ on 408 (SL-0018). B - u = 3 s mod 548, and B(q,s) = A(q, 4 s mod 137): phi is the CRT address with s rescaled by the automorphism s -> 4 s of Z137. The three readers agree exactly on the zero sector s = 0. The projection phi hides only the lift. (3) Lifted phase. k = 4 (c - c_ref) + (q - q_ref) with (q_ref, c_ref) from Corr S, and phi(S) - phi(Corr S) = (k mod 4)/4 turn, exact on all sampled states including 10^20 lifts; this k is the SL-0018 gauge, X - I0 = 137 k. (4) Reference classes. Under {C1, C1^-1, H_pi, Corr, E, E^-1}, s and r = (n - k) mod 4 are invariant and every state of a class is reached by the word C1^j E^m with j = Delta k, m = Delta I0 / 548. The 548 classes are the phase addresses of Corr S. Adjoining the mirror sends the class (s, r) to (-s, -r - [s != 0]) and merges the 548 classes into 275 orbits (2 fixed, s = 0 with r = 0 or 2). The mirror acts on phi as phi -> -phi - 1/4 turn for s != 0 and phi -> -phi for s = 0, so iota(S, Pi) depends on the state while iota(S, H_pi) = 1/2 turn on every state. (5) Directed metric. With unit costs d(S, Corr S) = 1 and d(Corr S, S) = ceil(k/2) for k > 0 and |k| for k < 0 (e.g. k = 20: 1 against 10); the metric is directed because Corr collapses residual and has no inverse in T. The rundown's ordinary path metric holds only without Corr or under law B. (6) Cost laws, declared: law A, w(Corr) a constant, gives d(S, Corr S) = min(w(Corr), w(C1^-1)|k|), independent of the size of k once that is large; law B, w(Corr; S) = w(C1)|k| with w(H_pi) = 2 w(C1), gives the symmetric metric d = w(C1)|Delta k| + w(E)|Delta I0|/548 on each class, with Corr no shortcut. The earlier chat statement that Pi is C1^2 used the table's half-turn row under the wrong name; the namespace here is H_pi.
+Open: Which cost law carries the operator's drift reading is a declaration for the operator (law B reads distance as accumulated drift; law A reads Corr as a collapse). The reality-pinning rows of the rundown (clock, accelerometer, geodesic-deviation fixture, colorimeter) are declarations of instruments and no physical claim enters here. The iris ring (u), the CRT address (A) and phi must be named at each use. Independent replay by Codex.
+---
+
+## What the whole says
+
+One carrier (n, s, k), three irreducible 548-readers of its phase, and a lift that no phase reader can see. The retained reference class is what motion cannot change, and the metric measures transport inside it.
+
+## Bound
+
+The statements are exact over the integers on the sampled windows and constructive words; the reachability and metric checks are exhaustive on stated windows (BFS and Dijkstra with |n| <= 72, |k| <= 36) and proved by the explicit word for all classes. The cost laws are declarations.
